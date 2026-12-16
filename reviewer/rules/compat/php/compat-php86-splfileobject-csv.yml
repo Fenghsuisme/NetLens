@@ -1,0 +1,14 @@
+rules:
+- id: compat-php86-splfileobject-csv
+  languages: [php]
+  severity: WARNING
+  message: "SplFileObject 的 CSV 方法已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-splfileobject-csv
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: $F->fgetcsv(...)
+    - pattern: $F->fputcsv(...)
+    - pattern: $F->setCsvControl(...)
+    - pattern: $F->getCsvControl()

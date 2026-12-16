@@ -1,0 +1,18 @@
+rules:
+- id: compat-php86-construct-return-value
+  languages: [php]
+  severity: WARNING
+  message: "__construct() / __destruct() 回傳值已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-construct-return-value
+    introduced_in: "8.6"
+  patterns:
+    - pattern: return $X;
+    - pattern-either:
+        - pattern-inside: |
+            function __construct(...) { ... }
+        - pattern-inside: |
+            function __destruct(...) { ... }
+    - pattern-not-inside: |
+        function (...) { ... }

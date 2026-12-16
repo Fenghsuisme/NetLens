@@ -1,0 +1,13 @@
+rules:
+- id: compat-py311-asyncio-coroutine
+  languages: [python]
+  severity: WARNING
+  message: "@asyncio.coroutine 已於 3.11 移除"
+  metadata:
+    category: compat
+    change_id: py311-asyncio-coroutine
+    introduced_in: "3.11"
+  pattern: |
+    @asyncio.coroutine
+    def $F(...):
+      ...

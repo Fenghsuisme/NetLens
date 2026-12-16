@@ -1,0 +1,17 @@
+rules:
+- id: compat-node21-punycode
+  languages: [javascript]
+  severity: WARNING
+  message: "punycode 模組已棄用（DEP0040）"
+  metadata:
+    category: compat
+    change_id: node21-punycode
+    introduced_in: "21"
+  patterns:
+    - pattern-either:
+        - pattern: require("$MOD")
+        - pattern: import $X from "$MOD"
+        - pattern: import * as $X from "$MOD"
+    - metavariable-regex:
+        metavariable: $MOD
+        regex: ^(node:)?punycode$

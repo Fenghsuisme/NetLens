@@ -1,0 +1,20 @@
+rules:
+- id: compat-php84-resource-to-object
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起 DBA/ODBC 回傳物件，is_resource() 檢查會失效"
+  metadata:
+    category: compat
+    change_id: php84-resource-to-object
+    introduced_in: "8.4"
+  patterns:
+    - pattern-either:
+        - patterns:
+            - pattern-inside: |
+                $X = $OPEN(...);
+                ...
+            - pattern: is_resource($X)
+        - pattern: is_resource($OPEN(...))
+    - metavariable-regex:
+        metavariable: $OPEN
+        regex: ^(dba_open|dba_popen|odbc_connect|odbc_pconnect|odbc_exec|odbc_do|odbc_prepare)$

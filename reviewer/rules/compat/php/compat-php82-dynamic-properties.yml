@@ -1,0 +1,23 @@
+rules:
+- id: compat-php82-dynamic-properties
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.2 起建立未宣告的動態屬性 $this->$PROP 已棄用"
+  metadata:
+    category: compat
+    change_id: php82-dynamic-properties
+    introduced_in: "8.2"
+    # Semgrep 無法把 $this->name 與宣告 public $name 對起來（綁定值一個是 name、一個是 $name），
+    # 由 compat.py 的 postfilter 檢查所在類別是否已宣告該屬性、是否有 #[AllowDynamicProperties]。
+    postfilter: php-undeclared-property
+  patterns:
+    - pattern-inside: |
+        class $C { ... }
+    - pattern: $this->$PROP = $VAL;
+    - metavariable-regex:
+        metavariable: $PROP
+        regex: ^[A-Za-z_]\w*$
+    - pattern-not-inside: |
+        class $C { ... public function __set($K, $V) { ... } ... }
+    - pattern-not-inside: |
+        class $C extends stdClass { ... }

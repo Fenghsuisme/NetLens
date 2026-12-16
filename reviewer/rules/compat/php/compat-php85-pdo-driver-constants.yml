@@ -1,0 +1,10 @@
+rules:
+- id: compat-php85-pdo-driver-constants
+  languages: [php]
+  severity: WARNING
+  message: "PDO 類別上的驅動程式專用常數已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-pdo-driver-constants
+    introduced_in: "8.5"
+  pattern-regex: '\bPDO::(?:MYSQL_ATTR_\w+|DBLIB_ATTR_\w+|FB_ATTR_\w+|ODBC_ATTR_\w+|ODBC_SQL_USE_\w+|PGSQL_ATTR_DISABLE_PREPARES|PGSQL_TRANSACTION_\w+|SQLITE_ATTR_\w+|SQLITE_DETERMINISTIC|SQLITE_OPEN_\w+)\b'

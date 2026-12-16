@@ -22,5 +22,8 @@ nncf>=3.0
 # openvino-genai>=2026.0
 # pywin32 psutil imageio-ffmpeg
 
+# 決賽服務（scripts/ov/b70/netlens_server.py：修補模型與資源監看）
+# openvino-genai>=2026.0 psutil
+
 # 訓練（選用）
 # datasets accelerate

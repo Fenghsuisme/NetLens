@@ -1,0 +1,18 @@
+rules:
+- id: compat-py311-binhex
+  languages: [python]
+  severity: WARNING
+  message: "binhex 已於 3.11 移除"
+  metadata:
+    category: compat
+    change_id: py311-binhex
+    introduced_in: "3.11"
+  pattern-either:
+    - pattern: import binhex
+    - pattern: import binhex as $A
+    - pattern: from binhex import $X
+    - patterns:
+        - pattern: binascii.$F(...)
+        - metavariable-regex:
+            metavariable: $F
+            regex: ^(a2b_hqx|b2a_hqx|rlecode_hqx|rldecode_hqx)$

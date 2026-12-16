@@ -1,0 +1,26 @@
+rules:
+- id: compat-php86-mbregex
+  languages: [php]
+  severity: WARNING
+  message: "mb_ereg 系列（mbregex）函式已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-mbregex
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: mb_ereg(...)
+    - pattern: mb_eregi(...)
+    - pattern: mb_ereg_replace(...)
+    - pattern: mb_eregi_replace(...)
+    - pattern: mb_ereg_replace_callback(...)
+    - pattern: mb_ereg_match(...)
+    - pattern: mb_ereg_search(...)
+    - pattern: mb_ereg_search_init(...)
+    - pattern: mb_ereg_search_pos(...)
+    - pattern: mb_ereg_search_regs(...)
+    - pattern: mb_ereg_search_getpos(...)
+    - pattern: mb_ereg_search_setpos(...)
+    - pattern: mb_ereg_search_getregs(...)
+    - pattern: mb_split(...)
+    - pattern: mb_regex_encoding(...)
+    - pattern: mb_regex_set_options(...)

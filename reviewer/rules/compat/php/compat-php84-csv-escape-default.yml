@@ -1,0 +1,23 @@
+rules:
+- id: compat-php84-csv-escape-default
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起 CSV 函式未明確傳入 escape 參數已棄用"
+  metadata:
+    category: compat
+    change_id: php84-csv-escape-default
+    introduced_in: "8.4"
+  # escape 是 fputcsv/fgetcsv 的第 5 個、str_getcsv 的第 4 個參數；以具名參數 escape: 傳入者排除
+  patterns:
+    - pattern-either:
+        - pattern: fputcsv($A, $B)
+        - pattern: fputcsv($A, $B, $C)
+        - pattern: fputcsv($A, $B, $C, $D)
+        - pattern: fgetcsv($A)
+        - pattern: fgetcsv($A, $B)
+        - pattern: fgetcsv($A, $B, $C)
+        - pattern: fgetcsv($A, $B, $C, $D)
+        - pattern: str_getcsv($A)
+        - pattern: str_getcsv($A, $B)
+        - pattern: str_getcsv($A, $B, $C)
+    - pattern-not: '$F(..., escape: $E, ...)'

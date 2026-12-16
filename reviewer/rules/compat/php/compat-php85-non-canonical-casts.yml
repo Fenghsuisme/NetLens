@@ -1,0 +1,10 @@
+rules:
+- id: compat-php85-non-canonical-casts
+  languages: [php]
+  severity: WARNING
+  message: "非標準的型別轉換名稱已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-non-canonical-casts
+    introduced_in: "8.5"
+  pattern-regex: '(?i)\(\s*(?:boolean|integer|double|binary)\s*\)\s*[$(\w''"]'

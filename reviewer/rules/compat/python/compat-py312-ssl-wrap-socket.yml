@@ -1,0 +1,10 @@
+rules:
+- id: compat-py312-ssl-wrap-socket
+  languages: [python]
+  severity: WARNING
+  message: "ssl.wrap_socket() 已於 3.12 移除"
+  metadata:
+    category: compat
+    change_id: py312-ssl-wrap-socket
+    introduced_in: "3.12"
+  pattern: ssl.wrap_socket(...)

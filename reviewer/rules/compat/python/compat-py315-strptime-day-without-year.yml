@@ -1,0 +1,16 @@
+rules:
+- id: compat-py315-strptime-day-without-year
+  languages: [python]
+  severity: WARNING
+  message: "datetime.strptime() 格式有 %d 卻沒有年份時改為拋出 ValueError（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-strptime-day-without-year
+    introduced_in: "3.15"
+  patterns:
+    - pattern-either:
+        - pattern: datetime.datetime.strptime($S, "$FMT")
+        - pattern: datetime.date.strptime($S, "$FMT")
+    - metavariable-regex:
+        metavariable: $FMT
+        regex: '^(?!.*%[YyG]).*%d'

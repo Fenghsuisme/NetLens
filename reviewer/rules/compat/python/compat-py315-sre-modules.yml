@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-sre-modules
+  languages: [python]
+  severity: WARNING
+  message: "sre_compile / sre_constants / sre_parse 模組已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-sre-modules
+    introduced_in: "3.15"
+  pattern-regex: '(?m)^\s*(?:import|from)\s+sre_(?:compile|constants|parse)\b'

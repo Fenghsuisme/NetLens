@@ -1,0 +1,12 @@
+rules:
+- id: compat-py315-bytestring-deprecated
+  languages: [python]
+  severity: WARNING
+  message: "typing.ByteString / collections.abc.ByteString 執行期會發出棄用警告（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-bytestring-deprecated
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: typing.ByteString
+    - pattern: collections.abc.ByteString

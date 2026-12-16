@@ -112,18 +112,33 @@ rules:
   # 是誤報主因，故移除。改錨定真正的檔案 I/O，並保留「base + 使用者檔名」的
   # 2 參數 Paths.get($A,$B)/new File($A,$B) 這個真路徑遊走形態。
   # （字串拼接形態由 supplement_path.yml 的 java-path-traversal-concat 處理）
-  pattern-either:
-  - pattern: new FileInputStream(...)
-  - pattern: new FileOutputStream(...)
-  - pattern: new FileWriter(...)
-  - pattern: new FileReader(...)
-  - pattern: new RandomAccessFile(...)
-  - pattern: Files.readAllBytes(...)
-  - pattern: Files.newInputStream(...)
-  - pattern: Files.lines(...)
-  - pattern: Files.copy(...)
-  - pattern: Paths.get($A, $B)
-  - pattern: new File($A, $B)
+  # 12/3：同一方法內已做「正規化 / canonical 後 startsWith(允許目錄)」邊界檢查的不報——這正是建議的修法，
+  # 否則 LLM 修對了也會被重掃判「仍有漏洞」（Java 修復閉環 T029 / T030 / T075）。
+  patterns:
+  - pattern-either:
+    - pattern: new FileInputStream(...)
+    - pattern: new FileOutputStream(...)
+    - pattern: new FileWriter(...)
+    - pattern: new FileReader(...)
+    - pattern: new RandomAccessFile(...)
+    - pattern: Files.readAllBytes(...)
+    - pattern: Files.newInputStream(...)
+    - pattern: Files.lines(...)
+    - pattern: Files.copy(...)
+    - pattern: Paths.get($A, $B)
+    - pattern: new File($A, $B)
+  - pattern-not-inside: |
+      $RET $M(...) {
+        ...
+        if (<... $X.startsWith(...) ...>) { ... }
+        ...
+      }
+  - pattern-not-inside: |
+      $RET $M(...) throws $E {
+        ...
+        if (<... $X.startsWith(...) ...>) { ... }
+        ...
+      }
   message: 'Path Traversal risk (CWE-22): Detected potential file infrastructure manipulation
     or ZipEntry target expansion without context boundaries validation.'
   languages:

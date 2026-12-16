@@ -1,0 +1,10 @@
+rules:
+- id: compat-php84-lcg-value
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起 lcg_value() 已棄用，改用 Random\\Randomizer::getFloat()"
+  metadata:
+    category: compat
+    change_id: php84-lcg-value
+    introduced_in: "8.4"
+  pattern: lcg_value()

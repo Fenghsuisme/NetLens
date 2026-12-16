@@ -1,0 +1,13 @@
+rules:
+- id: compat-php86-return-in-finally
+  languages: [php]
+  severity: WARNING
+  message: "在 finally 區塊中 return 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-return-in-finally
+    introduced_in: "8.6"
+  patterns:
+    - pattern-inside: |
+        try { ... } finally { ... return $X; }
+    - pattern: return $X;

@@ -1,0 +1,12 @@
+rules:
+- id: compat-node10-buffer-constructor
+  languages: [javascript]
+  severity: WARNING
+  message: "new Buffer() / Buffer() 已棄用（DEP0005）"
+  metadata:
+    category: compat
+    change_id: node10-buffer-constructor
+    introduced_in: "10"
+  pattern-either:
+    - pattern: new Buffer(...)
+    - pattern: Buffer($X, ...)

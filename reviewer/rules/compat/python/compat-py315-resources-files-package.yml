@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-resources-files-package
+  languages: [python]
+  severity: WARNING
+  message: "importlib.resources.files() 的 package 參數已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-resources-files-package
+    introduced_in: "3.15"
+  pattern: importlib.resources.files(package=$P)

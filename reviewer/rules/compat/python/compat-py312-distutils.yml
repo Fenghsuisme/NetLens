@@ -1,0 +1,18 @@
+rules:
+- id: compat-py312-distutils
+  languages: [python]
+  severity: WARNING
+  message: "distutils 已於 3.12 移除"
+  metadata:
+    category: compat
+    change_id: py312-distutils
+    introduced_in: "3.12"
+  patterns:
+    - pattern-either:
+        - pattern: import $M
+        - pattern: import $M as $A
+        - pattern: from $M import $X
+        - pattern: from $M import $X as $A
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^distutils(\..+)?$

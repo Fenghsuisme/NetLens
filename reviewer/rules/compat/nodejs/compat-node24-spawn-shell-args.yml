@@ -1,0 +1,44 @@
+rules:
+- id: compat-node24-spawn-shell-args
+  languages: [javascript]
+  severity: WARNING
+  message: "child_process.$FN() 同時傳 args 與 shell 已棄用（DEP0190）"
+  metadata:
+    category: compat
+    change_id: node24-spawn-shell-args
+    introduced_in: "24"
+  pattern-either:
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $MV = require("$MOD");
+                ...
+            - pattern-inside: |
+                import $MV from "$MOD";
+                ...
+            - pattern-inside: |
+                import * as $MV from "$MOD";
+                ...
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?child_process$
+        - pattern-either:
+            - pattern: '$MV.spawn($CMD, $ARGS, {..., shell: $S, ...})'
+            - pattern: '$MV.execFile($CMD, $ARGS, {..., shell: $S, ...}, ...)'
+            - pattern: '$MV.spawnSync($CMD, $ARGS, {..., shell: $S, ...})'
+            - pattern: '$MV.execFileSync($CMD, $ARGS, {..., shell: $S, ...})'
+        - metavariable-regex:
+            metavariable: $S
+            regex: ^(?!false$).+
+    - patterns:
+        - pattern-either:
+            - pattern: 'require("$MOD").spawn($CMD, $ARGS, {..., shell: $S, ...})'
+            - pattern: 'require("$MOD").execFile($CMD, $ARGS, {..., shell: $S, ...}, ...)'
+            - pattern: 'require("$MOD").spawnSync($CMD, $ARGS, {..., shell: $S, ...})'
+            - pattern: 'require("$MOD").execFileSync($CMD, $ARGS, {..., shell: $S, ...})'
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?child_process$
+        - metavariable-regex:
+            metavariable: $S
+            regex: ^(?!false$).+

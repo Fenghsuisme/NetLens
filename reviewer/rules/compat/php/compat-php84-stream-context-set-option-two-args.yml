@@ -1,0 +1,10 @@
+rules:
+- id: compat-php84-stream-context-set-option-two-args
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起以兩個參數呼叫 stream_context_set_option() 已棄用"
+  metadata:
+    category: compat
+    change_id: php84-stream-context-set-option-two-args
+    introduced_in: "8.4"
+  pattern: stream_context_set_option($CTX, $OPTS)

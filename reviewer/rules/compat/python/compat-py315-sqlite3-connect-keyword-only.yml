@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-sqlite3-connect-keyword-only
+  languages: [python]
+  severity: WARNING
+  message: "sqlite3.connect() 除 database 外改為只能用關鍵字參數（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-sqlite3-connect-keyword-only
+    introduced_in: "3.15"
+  pattern: sqlite3.connect($DB, $ARG, ...)

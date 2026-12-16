@@ -1,0 +1,16 @@
+rules:
+- id: compat-php83-reflectionproperty-setvalue-one-arg
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.3 起只傳一個參數呼叫 ReflectionProperty::setValue() 已棄用"
+  metadata:
+    category: compat
+    change_id: php83-reflectionproperty-setvalue-one-arg
+    introduced_in: "8.3"
+  pattern-either:
+    - patterns:
+        - pattern-inside: |
+            $R = new ReflectionProperty(...);
+            ...
+        - pattern: $R->setValue($V)
+    - pattern: (new ReflectionProperty(...))->setValue($V)

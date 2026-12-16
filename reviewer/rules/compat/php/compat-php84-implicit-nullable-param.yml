@@ -1,0 +1,16 @@
+rules:
+- id: compat-php84-implicit-nullable-param
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起隱式 nullable 參數型別已棄用：預設值為 null 的參數 $TYPE 應寫成 ?$TYPE"
+  metadata:
+    category: compat
+    change_id: php84-implicit-nullable-param
+    introduced_in: "8.4"
+  # 參數「型別 $變數 = null」，型別不是 ?T、不含 null、不是 mixed。
+  # 只比對 function / fn 參數列（以 ( 或 , 開頭），避免比對到一般指定式。
+  patterns:
+    - pattern-regex: '(?:function\s*&?\s*\w*|fn)\s*\(\s*(?:[^)]*?,\s*)?(?:(?:public|protected|private|readonly)\s+)*(?P<TYPE>[A-Za-z_\\][\w\\]*(?:\s*[|&]\s*[A-Za-z_\\][\w\\]*)*)\s+&?(?:\.\.\.)?\$\w+\s*=\s*(?i:null)\b'
+    - metavariable-regex:
+        metavariable: $TYPE
+        regex: '^(?!(?i:mixed|null)$)(?!.*\b(?i:null)\b)'

@@ -1,0 +1,12 @@
+rules:
+- id: compat-php86-session-handler-strict-mode
+  languages: [php]
+  severity: WARNING
+  message: "session.use_strict_mode 預設改為 1，自訂 session handler 需實作 validateId() / create_sid()（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-session-handler-strict-mode
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: session_set_save_handler($H)
+    - pattern: session_set_save_handler($H, $R)

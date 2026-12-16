@@ -1,0 +1,16 @@
+rules:
+- id: compat-php85-readdir-no-arg
+  languages: [php]
+  severity: WARNING
+  message: "readdir() / closedir() / rewinddir() 省略目錄參數已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-readdir-no-arg
+    introduced_in: "8.5"
+  pattern-either:
+    - pattern: readdir()
+    - pattern: rewinddir()
+    - pattern: closedir()
+    - pattern: readdir(null)
+    - pattern: rewinddir(null)
+    - pattern: closedir(null)

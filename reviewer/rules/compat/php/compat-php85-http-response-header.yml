@@ -1,0 +1,10 @@
+rules:
+- id: compat-php85-http-response-header
+  languages: [php]
+  severity: WARNING
+  message: "$http_response_header 預定義變數已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-http-response-header
+    introduced_in: "8.5"
+  pattern: $http_response_header

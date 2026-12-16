@@ -1,0 +1,10 @@
+rules:
+- id: compat-php86-debuginfo-nullable
+  languages: [php]
+  severity: WARNING
+  message: "__debugInfo() 宣告 ?array 回傳型別已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-debuginfo-nullable
+    introduced_in: "8.6"
+  pattern-regex: '(?i)function\s+__debugInfo\s*\(\s*\)\s*:\s*\?\s*array\b'

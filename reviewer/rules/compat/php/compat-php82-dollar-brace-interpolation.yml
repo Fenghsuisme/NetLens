@@ -1,0 +1,11 @@
+rules:
+- id: compat-php82-dollar-brace-interpolation
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.2 起字串中的 \"${var}\" 插值寫法已棄用，改用 \"{$var}\""
+  metadata:
+    category: compat
+    change_id: php82-dollar-brace-interpolation
+    introduced_in: "8.2"
+  # 只看雙引號字串內的 ${...}；單引號字串不插值，不受影響；{${expr}} 是新寫法，排除
+  pattern-regex: '"(?:[^"\\\n]|\\.)*?(?<![\\{])\$\{[A-Za-z_][^}]*\}(?:[^"\\\n]|\\.)*"'

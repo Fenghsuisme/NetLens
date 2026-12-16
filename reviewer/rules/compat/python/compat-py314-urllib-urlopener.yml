@@ -1,0 +1,12 @@
+rules:
+- id: compat-py314-urllib-urlopener
+  languages: [python]
+  severity: WARNING
+  message: "urllib.request.$C 已於 3.14 移除"
+  metadata:
+    category: compat
+    change_id: py314-urllib-urlopener
+    introduced_in: "3.14"
+  pattern-either:
+    - pattern: urllib.request.URLopener(...)
+    - pattern: urllib.request.FancyURLopener(...)

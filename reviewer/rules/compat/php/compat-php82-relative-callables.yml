@@ -1,0 +1,22 @@
+rules:
+- id: compat-php82-relative-callables
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.2 起相對 callable（self/parent/static）已棄用"
+  metadata:
+    category: compat
+    change_id: php82-relative-callables
+    introduced_in: "8.2"
+  pattern-either:
+    - patterns:
+        - pattern: '"$S"'
+        - metavariable-regex:
+            metavariable: $S
+            regex: ^(self|parent|static)::\w+$
+    - patterns:
+        - pattern-either:
+            - pattern: '["$S", $M]'
+            - pattern: 'array("$S", $M)'
+        - metavariable-regex:
+            metavariable: $S
+            regex: ^(self|parent|static)$

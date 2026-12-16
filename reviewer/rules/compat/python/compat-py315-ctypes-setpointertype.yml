@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-ctypes-setpointertype
+  languages: [python]
+  severity: WARNING
+  message: "ctypes.SetPointerType() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-ctypes-setpointertype
+    introduced_in: "3.15"
+  pattern: ctypes.SetPointerType(...)

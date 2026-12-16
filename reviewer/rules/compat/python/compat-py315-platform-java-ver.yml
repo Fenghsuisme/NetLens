@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-platform-java-ver
+  languages: [python]
+  severity: WARNING
+  message: "platform.java_ver() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-platform-java-ver
+    introduced_in: "3.15"
+  pattern: platform.java_ver(...)

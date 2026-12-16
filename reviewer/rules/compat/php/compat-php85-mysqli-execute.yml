@@ -1,0 +1,10 @@
+rules:
+- id: compat-php85-mysqli-execute
+  languages: [php]
+  severity: WARNING
+  message: "mysqli_execute() 別名已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-mysqli-execute
+    introduced_in: "8.5"
+  pattern: mysqli_execute(...)

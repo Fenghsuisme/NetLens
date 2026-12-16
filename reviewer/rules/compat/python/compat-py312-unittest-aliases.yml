@@ -1,0 +1,17 @@
+rules:
+- id: compat-py312-unittest-aliases
+  languages: [python]
+  severity: WARNING
+  message: "TestCase.$M() 已於 3.12 移除"
+  metadata:
+    category: compat
+    change_id: py312-unittest-aliases
+    introduced_in: "3.12"
+  patterns:
+    - pattern-inside: |
+        class $C(...):
+          ...
+    - pattern: self.$M(...)
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^(failUnless|failIf|failUnlessEqual|failIfEqual|failUnlessAlmostEqual|failIfAlmostEqual|failUnlessRaises|assert_|assertEquals|assertNotEquals|assertAlmostEquals|assertNotAlmostEquals|assertRegexpMatches|assertRaisesRegexp|assertNotRegexpMatches|assertDictContainsSubset)$

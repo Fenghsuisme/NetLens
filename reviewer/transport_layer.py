@@ -54,6 +54,7 @@ SUPPLEMENT_RULES = [
     "rules/supplement_crypto.yml", "rules/supplement_proto.yml",
     "rules/supplement_codeexec.yml", "rules/supplement_backdoor.yml",
     "rules/supplement_csrf.yml", "rules/supplement_upload.yml",
+    "rules/supplement_python_web_taint.yml",
 ]
 OFFICIAL_RULES = ["p/security-audit"]
 

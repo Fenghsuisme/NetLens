@@ -1,0 +1,38 @@
+rules:
+- id: compat-node24-fs-access-constants
+  languages: [javascript]
+  severity: WARNING
+  message: "fs.$P 已棄用（DEP0176）"
+  metadata:
+    category: compat
+    change_id: node24-fs-access-constants
+    introduced_in: "24"
+  pattern-either:
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $MV = require("$MOD");
+                ...
+            - pattern-inside: |
+                import $MV from "$MOD";
+                ...
+            - pattern-inside: |
+                import * as $MV from "$MOD";
+                ...
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?fs$
+        - pattern-either:
+            - pattern: '$MV.$P'
+        - metavariable-regex:
+            metavariable: $P
+            regex: ^(F_OK|R_OK|W_OK|X_OK)$
+    - patterns:
+        - pattern-either:
+            - pattern: 'require("$MOD").$P'
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?fs$
+        - metavariable-regex:
+            metavariable: $P
+            regex: ^(F_OK|R_OK|W_OK|X_OK)$

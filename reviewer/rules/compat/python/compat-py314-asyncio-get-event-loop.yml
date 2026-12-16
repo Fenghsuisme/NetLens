@@ -1,0 +1,14 @@
+rules:
+- id: compat-py314-asyncio-get-event-loop
+  languages: [python]
+  severity: WARNING
+  message: "3.14 起 asyncio.get_event_loop() 沒有事件迴圈時會拋出 RuntimeError"
+  metadata:
+    category: compat
+    change_id: py314-asyncio-get-event-loop
+    introduced_in: "3.14"
+  patterns:
+    - pattern: asyncio.get_event_loop()
+    - pattern-not-inside: |
+        async def $F(...):
+          ...

@@ -1,0 +1,15 @@
+rules:
+- id: compat-php85-resource-free-functions
+  languages: [php]
+  severity: WARNING
+  message: "curl_close() / finfo_close() / imagedestroy() / xml_parser_free() 已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-resource-free-functions
+    introduced_in: "8.5"
+  pattern-either:
+    - pattern: curl_close(...)
+    - pattern: curl_share_close(...)
+    - pattern: finfo_close(...)
+    - pattern: imagedestroy(...)
+    - pattern: xml_parser_free(...)

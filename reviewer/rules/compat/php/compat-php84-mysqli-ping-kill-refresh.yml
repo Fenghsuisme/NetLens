@@ -1,0 +1,25 @@
+rules:
+- id: compat-php84-mysqli-ping-kill-refresh
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起 mysqli ping/kill/refresh 已棄用"
+  metadata:
+    category: compat
+    change_id: php84-mysqli-ping-kill-refresh
+    introduced_in: "8.4"
+  pattern-either:
+    - pattern: mysqli_ping(...)
+    - pattern: mysqli_kill(...)
+    - pattern: mysqli_refresh(...)
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $DB = new mysqli(...);
+                ...
+            - pattern-inside: |
+                $DB = mysqli_connect(...);
+                ...
+        - pattern-either:
+            - pattern: $DB->ping()
+            - pattern: $DB->kill(...)
+            - pattern: $DB->refresh(...)

@@ -1,0 +1,252 @@
+# supplement_python_web_taint.yml — Python Web（Flask / Django）請求處理函式中的危險 sink（Stage I：規則負責「點出位置」，模型負責判斷）。
+#
+# 動機（12/3 實測）：OWASP BenchmarkPython 上，NetLens 規則對 XSS / XPath / LDAP / trust boundary / 弱亂數 的召回都是 0，
+# 開放式重導 0.08、路徑穿越 0.26 —— 不是模型的問題，是規則根本沒命中。
+# 為什麼不用 taint mode：Semgrep OSS 的 taint 在 dict 寫入第二個常數 key 後會遺失污染（m['a']=x; m['b']='c'; m[a] → 不再污染，
+# 12/3 實測），會漏掉大量真實的資料流。改成「同一函式先讀了請求資料，之後有危險 sink 收到非常數參數」→ 高召回，
+# 是否真的可被利用交給 CodeBERT / LLM 判斷。
+# 規則撰寫只參考 BenchmarkPython 偶數題號；成效以奇數題號（held-out）報告。
+rules:
+  - id: python-web-request-xss-interpolation
+    message: >-
+      Cross-Site Scripting (CWE-79): 請求處理函式把變數用字串插值組進回應內容，未見 HTML 跳脫。
+      請用 markupsafe.escape / 模板自動跳脫，或回傳 JSON。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-79]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      - pattern-either:
+          - pattern: $R += f"...{$X}..."
+          - pattern: $R += "...".format(..., $X, ...)
+          - pattern: return f"...{$X}..."
+          - pattern: return "...".format(..., $X, ...)
+          - pattern: make_response(f"...{$X}...", ...)
+          - pattern: render_template_string($X, ...)
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: '"..."'
+            - pattern-not: $F(...)
+      - metavariable-regex:
+          metavariable: $R
+          regex: (?i).*(resp|html|out|body|page|content|result|msg|text).*
+
+  - id: python-web-request-xpath
+    message: >-
+      XPath Injection (CWE-643): 請求處理函式以非常數字串建立 XPath 查詢。請用 XPath 變數（$name）或白名單。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-643]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      - pattern-either:
+          - pattern: lxml.etree.XPath($Q, ...)
+          - pattern: etree.XPath($Q, ...)
+          - pattern: $T.xpath($Q, ...)
+      - metavariable-pattern:
+          metavariable: $Q
+          patterns:
+            - pattern-not: '"..."'
+
+  - id: python-web-request-ldap
+    message: >-
+      LDAP Injection (CWE-90): 請求處理函式以非常數字串作為 LDAP 搜尋條件。請用 ldap3.utils.conv.escape_filter_chars 跳脫。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-90]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      - pattern-either:
+          - pattern: $C.search($BASE, $Q, ...)
+          - pattern: $C.search_s($BASE, $SCOPE, $Q, ...)
+          - pattern: $C.search_ext_s($BASE, $SCOPE, $Q, ...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: (?i).*(conn|ldap).*
+      - metavariable-pattern:
+          metavariable: $Q
+          patterns:
+            - pattern-not: '"..."'
+
+  - id: python-web-request-trust-boundary
+    message: >-
+      Trust Boundary Violation (CWE-501): 請求處理函式以非常數的 key / value 寫入 server 端 session。
+      存進 session 的資料之後會被當成可信資料使用，請先驗證 / 白名單。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-501]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      # key 或 value 至少一個不是常數（session["flag"] = True 這種不報）
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: session[$K] = $V
+                  - pattern: flask.session[$K] = $V
+                  - pattern: request.session[$K] = $V
+              - metavariable-regex:
+                  metavariable: $K
+                  regex: ^[^"'].*
+          - patterns:
+              - pattern-either:
+                  - pattern: session[$K] = $V
+                  - pattern: flask.session[$K] = $V
+                  - pattern: request.session[$K] = $V
+              - metavariable-regex:
+                  metavariable: $V
+                  regex: ^(?!(True|False|None|-?\d+(\.\d+)?|"[^"]*"|'[^']*')$).*
+
+  - id: python-web-request-open-redirect
+    message: >-
+      Open Redirect (CWE-601): 請求處理函式的重導目標不是常數。請只允許站內相對路徑或白名單網域。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-601]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      - pattern-either:
+          - pattern: redirect($U, ...)
+          - pattern: flask.redirect($U, ...)
+          - pattern: HttpResponseRedirect($U, ...)
+      - metavariable-pattern:
+          metavariable: $U
+          patterns:
+            - pattern-not: '"..."'
+            - pattern-not: url_for(...)
+            - pattern-not: flask.url_for(...)
+            - pattern-not: reverse(...)
+            - pattern-not: request.path
+            - pattern-not: request.url
+
+  - id: python-web-request-path
+    message: >-
+      Path Traversal (CWE-22): 請求處理函式以非常數路徑開啟 / 傳送 / 刪除檔案。
+      請用 werkzeug secure_filename，或 resolve 後確認仍在允許的目錄下。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-22]
+      category: security
+      confidence: LOW
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $REQV = <... request.$SRC ...>
+          ...
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(args|form|cookies|headers|values|data|json|files|get_json|get_data|GET|POST|COOKIES|META|body|query_params)$
+      - pattern-either:
+          - pattern: open($P, ...)
+          - pattern: io.open($P, ...)
+          - pattern: codecs.open($P, ...)
+          - pattern: send_file($P, ...)
+          - pattern: flask.send_file($P, ...)
+          - pattern: os.remove($P)
+          - pattern: os.unlink($P)
+          - pattern: pathlib.Path($P, ...)
+      - metavariable-pattern:
+          metavariable: $P
+          patterns:
+            - pattern-not: '"..."'
+      # 已做「正規化後確認仍在允許目錄下」或 secure_filename 的不報（這正是本規則建議的修法）
+      - pattern-not-inside: |
+          def $FN(...):
+            ...
+            if <... $Y.is_relative_to(...) ...>:
+              ...
+            ...
+      - pattern-not-inside: |
+          def $FN(...):
+            ...
+            if <... $Y.startswith(...) ...>:
+              ...
+            ...
+      - pattern-not-inside: |
+          def $FN(...):
+            ...
+            if <... os.path.commonpath(...) ...>:
+              ...
+            ...
+      - pattern-not-inside: |
+          def $FN(...):
+            ...
+            $Z = <... secure_filename(...) ...>
+            ...
+
+  - id: python-weak-random-security-context
+    message: >-
+      Insecure Randomness (CWE-330): random 模組（非密碼學安全）產生的值被存進 session / cookie / token。
+      請改用 secrets 或 random.SystemRandom。
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: [CWE-330]
+      category: security
+      confidence: MEDIUM
+      supplement_round: 7
+    patterns:
+      - pattern-inside: |
+          $RV = <... random.$F(...) ...>
+          ...
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(random|randint|randrange|choice|choices|sample|uniform|getrandbits|normalvariate|gauss|triangular|betavariate|expovariate|randbytes)$
+      - pattern-either:
+          - patterns:
+              - pattern: $S[$K] = <... $RV ...>
+              - metavariable-regex:
+                  metavariable: $S
+                  regex: (?i).*session.*
+          - pattern: $RESP.set_cookie($N, <... $RV ...>, ...)
+          - patterns:
+              - pattern: $TOK = <... $RV ...>
+              - metavariable-regex:
+                  metavariable: $TOK
+                  regex: (?i).*(token|secret|nonce|salt|passw|otp|api_?key|session_?id|csrf).*

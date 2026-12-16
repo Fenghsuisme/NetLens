@@ -122,9 +122,21 @@ LLM 只修補 NetLens 自己找出的問題，不會單獨決定什麼是漏洞�
 
 </details>
 
-## 快速開始（程式碼檢查）
+## 快速開始：決賽的 NetLens 服務與網頁主控台
 
-> 這個公開 repo 收錄的是**程式碼檢查**（Semgrep + CodeBERT）與 OpenVINO 部署的程式。決賽的多人服務（執行環境與相依套件檢查、B70 上的修補與重新掃描、伺服器與客戶端）放在私有 repo，評審需要時可以提供存取。
+三條線（環境、程式碼、套件）＋修補的常駐服務，內建網頁主控台：選一個專案資料夾就能掃描，看即時進度、確認的問題、修補前後對照，以及多人同時使用時的資源配置。
+
+```bash
+cd reviewer
+python scripts/ov/b70/netlens_server.py --codebert-device GPU.0 --llm-device GPU.1   # 雙卡 B70
+# 瀏覽器開 http://127.0.0.1:8787/
+```
+
+單卡、只有 CPU、雲端模式（token）、命令列用戶端、PR 自動審查與壓力測試，見 [reviewer/scripts/ov/b70/README.md](reviewer/scripts/ov/b70/README.md)。
+
+> CodeBERT 權重未隨 repo 公開（需要時請向團隊索取）；修補模型可直接從 Hugging Face 下載 OpenVINO 版 Qwen2.5-Coder。
+
+## 快速開始（只跑程式碼檢查）
 
 ```bash
 pip install -r requirements.txt
@@ -157,12 +169,19 @@ reviewer/
 ├── training/               # 資料整合與 CodeBERT 訓練（微調流程）
 ├── eval/                   # 評估腳本
 ├── scripts/ov/             # OpenVINO 匯出、量化、benchmark、本地 LLM 修復
+│   └── b70/                # 決賽服務：netlens_server（三條線＋修補）、網頁主控台、用戶端、PR 審查、壓測
+├── version_check/          # ① 執行環境檢查（版本、EOL、CVE、KEV、升級相容性）
+├── supply_chain/           # ③ 相依套件檢查（惡意套件、仿冒名稱、已知漏洞）
+├── data/                   # 漏洞、惡意套件、版本資料庫快照（2026-12）
 ├── demo_console/           # 初賽 Demo 影片的展示介面
 └── docs/                   # 架構圖、數據圖、硬體部署報告
 ```
 
 ## 文件
 
+- [決賽服務與網頁主控台](reviewer/scripts/ov/b70/README.md)
+- [執行環境檢查](reviewer/version_check/README.md)
+- [相依套件檢查](reviewer/supply_chain/README.md)
 - [硬體部署報告（OpenVINO / Intel）](reviewer/docs/hardware_openvino_report.md)
 - [Demo 展示介面與影片製作](reviewer/demo_console/README.md)
 - [Semgrep 規則說明](reviewer/rules/README.md)

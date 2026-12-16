@@ -1,0 +1,14 @@
+rules:
+- id: compat-php86-is-alias-functions
+  languages: [php]
+  severity: WARNING
+  message: "is_double() / is_long() / is_integer() / doubleval() 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-is-alias-functions
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: is_double(...)
+    - pattern: is_long(...)
+    - pattern: is_integer(...)
+    - pattern: doubleval(...)

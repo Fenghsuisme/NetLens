@@ -1,0 +1,12 @@
+rules:
+- id: compat-py315-http-server-cgi
+  languages: [python]
+  severity: WARNING
+  message: "http.server.CGIHTTPRequestHandler 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-http-server-cgi
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: from http.server import CGIHTTPRequestHandler
+    - pattern: http.server.CGIHTTPRequestHandler

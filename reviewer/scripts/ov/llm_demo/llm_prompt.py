@@ -52,10 +52,16 @@ def cwe_of(category):
     return m.group(0) if m else ""
 
 
-def make_diff(f, text):
+def fixed_code(text):
+    """取出 LLM 輸出中 ### Fixed code 區塊的程式碼；格式不符回傳 None。"""
     m = re.search(r"### Fixed code\s*```[^\n]*\n(.*?)```", text, re.DOTALL)
-    if not m:
+    return m.group(1).rstrip() + "\n" if m else None
+
+
+def make_diff(f, text):
+    code = fixed_code(text)
+    if code is None:
         return None
     return "".join(difflib.unified_diff(
-        f["code"].splitlines(keepends=True), (m.group(1).rstrip() + "\n").splitlines(keepends=True),
+        f["code"].splitlines(keepends=True), code.splitlines(keepends=True),
         fromfile="a/" + f["file"], tofile="b/" + f["file"]))

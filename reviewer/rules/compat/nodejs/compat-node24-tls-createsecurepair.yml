@@ -1,0 +1,32 @@
+rules:
+- id: compat-node24-tls-createsecurepair
+  languages: [javascript]
+  severity: WARNING
+  message: "tls.createSecurePair() 已於 v24 移除（DEP0064）"
+  metadata:
+    category: compat
+    change_id: node24-tls-createsecurepair
+    introduced_in: "24"
+  pattern-either:
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $MV = require("$MOD");
+                ...
+            - pattern-inside: |
+                import $MV from "$MOD";
+                ...
+            - pattern-inside: |
+                import * as $MV from "$MOD";
+                ...
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?tls$
+        - pattern-either:
+            - pattern: '$MV.createSecurePair(...)'
+    - patterns:
+        - pattern-either:
+            - pattern: 'require("$MOD").createSecurePair(...)'
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?tls$

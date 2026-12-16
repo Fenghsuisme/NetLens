@@ -1,0 +1,10 @@
+rules:
+- id: compat-php83-ldap-connect-host-port
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.3 起 ldap_connect() 分開傳入主機與連接埠已棄用"
+  metadata:
+    category: compat
+    change_id: php83-ldap-connect-host-port
+    introduced_in: "8.3"
+  pattern: ldap_connect($HOST, $PORT)

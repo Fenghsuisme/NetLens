@@ -1,0 +1,13 @@
+rules:
+- id: compat-py315-wave-markers
+  languages: [python]
+  severity: WARNING
+  message: "wave 的 getmark() / setmark() / getmarkers() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-wave-markers
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: $W.getmarkers()
+    - pattern: $W.getmark(...)
+    - pattern: $W.setmark(...)

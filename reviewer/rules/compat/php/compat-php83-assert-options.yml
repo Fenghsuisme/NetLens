@@ -1,0 +1,10 @@
+rules:
+- id: compat-php83-assert-options
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.3 起 assert_options() 已棄用"
+  metadata:
+    category: compat
+    change_id: php83-assert-options
+    introduced_in: "8.3"
+  pattern: assert_options(...)

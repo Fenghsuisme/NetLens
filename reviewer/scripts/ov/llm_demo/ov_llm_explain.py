@@ -34,22 +34,55 @@ def main():
     ap.add_argument("--findings", default="findings.json")
     ap.add_argument("--out", default="llm_outputs.json")
     ap.add_argument("--max-new-tokens", type=int, default=600)
+    ap.add_argument("--dynquant", type=int, default=0,
+                    help="GPU DYNAMIC_QUANTIZATION_GROUP_SIZE；B70 + genai 2026.4 預設值會讓長 prompt 輸出錯亂，故預設 0（關閉）；-1 = 用 plugin 預設")
+    ap.add_argument("--stream-log", action="store_true", help="記錄每個 token 的時間戳（回放用）")
+    ap.add_argument("--draft", help="speculative decoding 的草稿模型目錄（例如 3B INT4）")
+    ap.add_argument("--draft-device", default=None, help="草稿模型裝置（預設同 --device）")
+    ap.add_argument("--assistant-tokens", type=int, default=5)
     a = ap.parse_args()
 
+    props = {}
+    if a.device.startswith("GPU") and a.dynquant >= 0:
+        props["DYNAMIC_QUANTIZATION_GROUP_SIZE"] = str(a.dynquant)
     t = time.perf_counter()
-    pipe = ov_genai.LLMPipeline(a.model, a.device)
+    if a.draft:
+        props["draft_model"] = ov_genai.draft_model(a.draft, a.draft_device or a.device,
+                                                   **{k: v for k, v in props.items() if k != "draft_model"})
+    pipe = ov_genai.LLMPipeline(a.model, a.device, **props)
     load_s = time.perf_counter() - t
     cfg = ov_genai.GenerationConfig()
     cfg.max_new_tokens = a.max_new_tokens
     cfg.do_sample = False
+    if a.draft:
+        cfg.num_assistant_tokens = a.assistant_tokens
+    # 明確套 chat template（system + user），不依賴 start_chat 的隱式行為
+    cfg.apply_chat_template = False
+    tok = pipe.get_tokenizer()
+    # 暖機：避免第一題的 TTFT 含 kernel 首次編譯
+    wc = ov_genai.GenerationConfig()
+    wc.max_new_tokens = 8
+    wc.apply_chat_template = False
+    if a.draft:
+        wc.num_assistant_tokens = a.assistant_tokens
+    pipe.generate(tok.apply_chat_template([{"role": "user", "content": "def f(x):\n    return x\n" * 20}],
+                                          add_generation_prompt=True), wc)
 
     findings = json.load(open(a.findings, encoding="utf-8"))
     outs = []
     for f in findings:
-        pipe.start_chat(SYSTEM)
         prompt = PROMPT.format(guideline=PLAYBOOK.get(cwe_of(f["category"]), "OWASP best practice"), **f)
-        res = pipe.generate([prompt], cfg)
-        pipe.finish_chat()
+        chat = tok.apply_chat_template([{"role": "system", "content": SYSTEM},
+                                        {"role": "user", "content": prompt}], add_generation_prompt=True)
+        stream = []
+        t0 = time.perf_counter()
+
+        def streamer(sub):
+            # 每個解碼片段的時間戳（ms，相對於送出 prompt），給 demo_console 回放用
+            stream.append([round((time.perf_counter() - t0) * 1000, 1), sub])
+            return ov_genai.StreamingStatus.RUNNING
+
+        res = pipe.generate([chat], cfg, streamer=streamer if a.stream_log else None)
         pm = res.perf_metrics
         text = res.texts[0]
         rec = {
@@ -63,10 +96,13 @@ def main():
             "output": text,
             "diff": make_diff(f, text),
         }
+        if a.stream_log:
+            rec["stream"] = stream
         outs.append(rec)
         print(f"== {f['id']} {f['category']} | TTFT {rec['ttft_ms']} ms, "
               f"{rec['tokens_per_s']} tok/s, {rec['output_tokens']} tok\n{text}\n--- diff ---\n{rec['diff']}\n")
-    json.dump({"model": a.model, "device": a.device, "load_s": round(load_s, 1), "results": outs},
+    json.dump({"model": a.model, "device": a.device, "draft": a.draft,
+               "ov_config": {k: v for k, v in props.items() if k != "draft_model"}, "load_s": round(load_s, 1), "results": outs},
               open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

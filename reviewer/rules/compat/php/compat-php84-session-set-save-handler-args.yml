@@ -1,0 +1,10 @@
+rules:
+- id: compat-php84-session-set-save-handler-args
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.4 起 session_set_save_handler() 傳入超過兩個參數已棄用"
+  metadata:
+    category: compat
+    change_id: php84-session-set-save-handler-args
+    introduced_in: "8.4"
+  pattern: session_set_save_handler($A, $B, $C, ...)

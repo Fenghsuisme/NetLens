@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-co-lnotab
+  languages: [python]
+  severity: WARNING
+  message: "code 物件的 co_lnotab 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-co-lnotab
+    introduced_in: "3.15"
+  pattern: $C.co_lnotab

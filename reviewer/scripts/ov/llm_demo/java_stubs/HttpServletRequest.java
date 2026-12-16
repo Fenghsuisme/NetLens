@@ -1,0 +1,40 @@
+// 編譯驗證用 stub（只有簽名，與官方 API 相同）；findings_v3 的 Java 題目與 LLM 修補會用到。
+package javax.servlet.http;
+import javax.servlet.ServletContext;
+import javax.servlet.ServletException;
+import javax.servlet.ServletInputStream;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.Collection;
+import java.util.Enumeration;
+import java.util.Map;
+public interface HttpServletRequest {
+    String getParameter(String name);
+    String[] getParameterValues(String name);
+    Map<String, String[]> getParameterMap();
+    Enumeration<String> getParameterNames();
+    String getHeader(String name);
+    Enumeration<String> getHeaderNames();
+    Cookie[] getCookies();
+    HttpSession getSession();
+    HttpSession getSession(boolean create);
+    Part getPart(String name) throws IOException, ServletException;
+    Collection<Part> getParts() throws IOException, ServletException;
+    ServletInputStream getInputStream() throws IOException;
+    BufferedReader getReader() throws IOException;
+    String getRequestURI();
+    StringBuffer getRequestURL();
+    String getQueryString();
+    String getMethod();
+    String getRemoteAddr();
+    String getContextPath();
+    String getServletPath();
+    String getPathInfo();
+    String getContentType();
+    Object getAttribute(String name);
+    void setAttribute(String name, Object value);
+    String getRemoteUser();
+    boolean isUserInRole(String role);
+    java.security.Principal getUserPrincipal();
+    ServletContext getServletContext();
+}

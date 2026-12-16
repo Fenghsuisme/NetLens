@@ -1,0 +1,624 @@
+{
+ "language": "php",
+ "scope": "PHP 8.1 → 8.6：官方遷移指南中最常見、會影響程式碼的變更（非完整清單）",
+ "covered_through": "8.6",
+ "compiled_at": "2026-11-25",
+ "sources": [
+  "https://www.php.net/manual/en/migration82.deprecated.php",
+  "https://www.php.net/manual/en/migration82.incompatible.php",
+  "https://www.php.net/manual/en/migration83.deprecated.php",
+  "https://www.php.net/manual/en/migration83.incompatible.php",
+  "https://www.php.net/manual/en/migration84.deprecated.php",
+  "https://www.php.net/manual/en/migration84.incompatible.php",
+  "https://www.php.net/manual/en/migration85.deprecated.php",
+  "https://www.php.net/manual/en/migration85.incompatible.php",
+  "https://www.php.net/manual/en/migration86.deprecated.php",
+  "https://www.php.net/manual/en/migration86.incompatible.php"
+ ],
+ "changes": [
+  {
+   "id": "php82-dynamic-properties",
+   "language": "php", "introduced_in": "8.2", "type": "deprecated",
+   "title_zh": "動態屬性已棄用",
+   "description_zh": "建立未宣告的屬性（動態屬性）已棄用，除非類別加上 #[\\AllowDynamicProperties] 屬性；stdClass 不受影響，__get()/__set() 魔術方法也不受影響。官方建議的處理方式：宣告該屬性（首選）、在類別加上 #[\\AllowDynamicProperties]（子類別也會套用），或用 WeakMap 存放不屬於自己物件的額外資料。",
+   "official_url": "https://www.php.net/manual/en/migration82.deprecated.php",
+   "detectable": true, "rule_id": "compat-php82-dynamic-properties"
+  },
+  {
+   "id": "php82-dollar-brace-interpolation",
+   "language": "php", "introduced_in": "8.2", "type": "deprecated",
+   "title_zh": "字串中的 ${var} 插值寫法已棄用",
+   "description_zh": "\"${var}\" 與 \"${expr}\" 兩種字串插值寫法已棄用，分別改用 \"$var\"/\"{$var}\" 與 \"{${expr}}\"。",
+   "official_url": "https://www.php.net/manual/en/migration82.deprecated.php",
+   "detectable": true, "rule_id": "compat-php82-dollar-brace-interpolation"
+  },
+  {
+   "id": "php82-utf8-encode-decode",
+   "language": "php", "introduced_in": "8.2", "type": "deprecated",
+   "title_zh": "utf8_encode() 與 utf8_decode() 已棄用",
+   "description_zh": "標準函式 utf8_encode() 與 utf8_decode() 已棄用。",
+   "official_url": "https://www.php.net/manual/en/migration82.deprecated.php",
+   "detectable": true, "rule_id": "compat-php82-utf8-encode-decode"
+  },
+  {
+   "id": "php82-mbstring-pseudo-encodings",
+   "language": "php", "introduced_in": "8.2", "type": "deprecated",
+   "title_zh": "MBString 的 QPrint / Base64 / Uuencode / HTML-ENTITIES 編碼已棄用",
+   "description_zh": "所有 MBString 函式使用 QPrint、Base64、Uuencode、HTML-ENTITIES 這幾種「文字編碼」已棄用。它們編碼的是原始位元組而非 Unicode 字元，大多數 MBString 函式的回傳值因此沒有明確意義；PHP 另有內建的對應函式，例如 UUencode 可用 convert_uuencode()/convert_uudecode()。",
+   "official_url": "https://www.php.net/manual/en/migration82.deprecated.php",
+   "detectable": true, "rule_id": "compat-php82-mbstring-pseudo-encodings"
+  },
+  {
+   "id": "php82-relative-callables",
+   "language": "php", "introduced_in": "8.2", "type": "deprecated",
+   "title_zh": "相對 callable（\"self::method\"、[\"parent\", \"method\"] 等）已棄用",
+   "description_zh": "$callable() 語法不接受、但 call_user_func() 接受的 callable 已棄用，特別是 \"self::method\"、\"parent::method\"、\"static::method\"、[\"self\", \"method\"]、[\"parent\", \"method\"]、[\"static\", \"method\"]、[\"Foo\", \"Bar::method\"]、[new Foo, \"Bar::method\"]。一般的 \"A::method\" 或 [\"A\", \"method\"] 不受影響。",
+   "official_url": "https://www.php.net/manual/en/migration82.deprecated.php",
+   "detectable": true, "rule_id": "compat-php82-relative-callables"
+  },
+  {
+   "id": "php82-str-split-empty-string",
+   "language": "php", "introduced_in": "8.2", "type": "behavior_change",
+   "title_zh": "str_split() 對空字串改回傳空陣列",
+   "description_zh": "str_split() 對空字串現在回傳空陣列；之前回傳只含一個空字串元素的陣列。mb_str_split() 原本就是這樣，不受影響。是否受影響取決於執行期傳入的值。",
+   "official_url": "https://www.php.net/manual/en/migration82.incompatible.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php82-case-conversion-locale-insensitive",
+   "language": "php", "introduced_in": "8.2", "type": "behavior_change",
+   "title_zh": "strtolower() 等大小寫轉換函式不再受 locale 影響",
+   "description_zh": "strtolower()、strtoupper()、stristr()、stripos()、strripos()、lcfirst()、ucfirst()、ucwords()、str_ireplace() 不再受 locale 影響，一律以 ASCII（等同 locale 為 \"C\"）轉換；需要在地化版本請改用 MBString。array_change_key_case() 與 SORT_FLAG_CASE 排序也改用 ASCII 轉換。只有依賴 setlocale() 的程式受影響。",
+   "official_url": "https://www.php.net/manual/en/migration82.incompatible.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php82-glob-open-basedir",
+   "language": "php", "introduced_in": "8.2", "type": "behavior_change",
+   "title_zh": "glob() 在路徑全被 open_basedir 限制時改回傳空陣列",
+   "description_zh": "glob() 在所有路徑都被 open_basedir 限制時，現在回傳空陣列（之前回傳 false）；只有部分路徑受限時也會發出警告。GlobIterator 同樣改變。用 === false 檢查 glob() 結果的程式需確認。",
+   "official_url": "https://www.php.net/manual/en/migration82.incompatible.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php83-get-class-no-args",
+   "language": "php", "introduced_in": "8.3", "type": "deprecated",
+   "title_zh": "不帶參數呼叫 get_class() / get_parent_class() 已棄用",
+   "description_zh": "不帶參數呼叫 get_class() 與 get_parent_class() 已棄用。",
+   "official_url": "https://www.php.net/manual/en/migration83.deprecated.php",
+   "detectable": true, "rule_id": "compat-php83-get-class-no-args"
+  },
+  {
+   "id": "php83-assert-options",
+   "language": "php", "introduced_in": "8.3", "type": "deprecated",
+   "title_zh": "assert_options() 與 ASSERT_* 常數已棄用",
+   "description_zh": "assert_options() 函式已棄用；ASSERT_ACTIVE、ASSERT_BAIL、ASSERT_CALLBACK、ASSERT_EXCEPTION、ASSERT_WARNING 常數與 assert.* INI 設定也已棄用。",
+   "official_url": "https://www.php.net/manual/en/migration83.deprecated.php",
+   "detectable": true, "rule_id": "compat-php83-assert-options"
+  },
+  {
+   "id": "php83-reflectionproperty-setvalue-one-arg",
+   "language": "php", "introduced_in": "8.3", "type": "deprecated",
+   "title_zh": "只傳一個參數呼叫 ReflectionProperty::setValue() 已棄用",
+   "description_zh": "只傳一個參數呼叫 ReflectionProperty::setValue() 已棄用；設定靜態屬性時第一個參數請傳 null。",
+   "official_url": "https://www.php.net/manual/en/migration83.deprecated.php",
+   "detectable": true, "rule_id": "compat-php83-reflectionproperty-setvalue-one-arg"
+  },
+  {
+   "id": "php83-ldap-connect-host-port",
+   "language": "php", "introduced_in": "8.3", "type": "deprecated",
+   "title_zh": "ldap_connect() 分開傳入主機與連接埠已棄用",
+   "description_zh": "以分開的 hostname 與 port 兩個參數呼叫 ldap_connect() 已棄用。",
+   "official_url": "https://www.php.net/manual/en/migration83.deprecated.php",
+   "detectable": true, "rule_id": "compat-php83-ldap-connect-host-port"
+  },
+  {
+   "id": "php83-string-increment-decrement",
+   "language": "php", "introduced_in": "8.3", "type": "deprecated",
+   "title_zh": "對空字串或非數字字串使用 ++ / -- 已棄用",
+   "description_zh": "對空字串、非數字或非英數字串使用遞增運算子（++）已棄用；遞增非數字字串為軟性棄用（不發出 E_DEPRECATED，但新程式不應使用，改用 str_increment()）。對空字串或非數字字串使用遞減運算子（--）已棄用。是否受影響取決於變數在執行期的值。",
+   "official_url": "https://www.php.net/manual/en/migration83.deprecated.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php83-range-changes",
+   "language": "php", "introduced_in": "8.3", "type": "behavior_change",
+   "title_zh": "range() 的多項行為改變",
+   "description_zh": "range() 現在對物件、資源、陣列邊界拋出 TypeError；step 為 0、遞增範圍用負 step、參數為無限大或 NAN 時拋出 ValueError；邊界為空字串或多位元組非數字字串等情況發出 E_WARNING；其中一個邊界是數字字元字串時改產生字元清單（例如 range('9', 'A')）。",
+   "official_url": "https://www.php.net/manual/en/migration83.incompatible.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php84-implicit-nullable-param",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "隱式 nullable 參數型別已棄用",
+   "description_zh": "參數預設值為 null 時，型別會被隱式放寬為可接受 null，這個行為已棄用。function foo(T1 $a = null) 應改為 function foo(T1|null $a = null) 或 function foo(?T1 $a = null)。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-implicit-nullable-param"
+  },
+  {
+   "id": "php84-trigger-error-e-user-error",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "trigger_error() 搭配 E_USER_ERROR 已棄用",
+   "description_zh": "以 E_USER_ERROR 為 error_level 呼叫 trigger_error() 已棄用，應改為拋出例外或呼叫 exit()，視情況擇一。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-trigger-error-e-user-error"
+  },
+  {
+   "id": "php84-e-strict",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "E_STRICT 錯誤等級移除、常數已棄用",
+   "description_zh": "E_STRICT 錯誤等級已移除（引擎早已不使用），E_STRICT 常數因此棄用。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-e-strict"
+  },
+  {
+   "id": "php84-mysqli-ping-kill-refresh",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "mysqli_ping() / mysqli_kill() / mysqli_refresh() 已棄用",
+   "description_zh": "mysqli_ping() 與 mysqli::ping() 已棄用（重新連線功能已在 8.2 移除）；mysqli_kill() 與 mysqli::kill() 已棄用，需要時改用 SQL KILL 指令；mysqli_refresh() 與 mysqli::refresh() 已棄用，需要時改用 SQL FLUSH 指令；所有 MYSQLI_REFRESH_* 常數也已棄用。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-mysqli-ping-kill-refresh"
+  },
+  {
+   "id": "php84-lcg-value",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "lcg_value() 已棄用",
+   "description_zh": "lcg_value() 已棄用（此函式有多方面的問題），改用 Random\\Randomizer::getFloat()。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-lcg-value"
+  },
+  {
+   "id": "php84-csv-escape-default",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "fputcsv() / fgetcsv() / str_getcsv() 使用 escape 預設值已棄用",
+   "description_zh": "使用 fputcsv()、fgetcsv()、str_getcsv() 的 escape 參數預設值已棄用，必須以位置參數或具名參數明確傳入。SplFileObject 的對應方法亦同（若已用 setCsvControl() 設定新預設值則不受影響）。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-csv-escape-default"
+  },
+  {
+   "id": "php84-session-set-save-handler-args",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "session_set_save_handler() 傳入超過兩個參數已棄用",
+   "description_zh": "以超過兩個參數呼叫 session_set_save_handler() 已棄用，改用兩個參數的簽章（傳入 SessionHandlerInterface 物件）。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-session-set-save-handler-args"
+  },
+  {
+   "id": "php84-xml-set-object",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "xml_set_object() 已棄用",
+   "description_zh": "xml_set_object() 已棄用；傳入非 callable 字串給 xml_set_* 函式也已棄用，建議改傳直接指向方法的 callable。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-xml-set-object"
+  },
+  {
+   "id": "php84-stream-context-set-option-two-args",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "以兩個參數呼叫 stream_context_set_option() 已棄用",
+   "description_zh": "以兩個參數呼叫 stream_context_set_option() 已棄用，改用 stream_context_set_options()。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": true, "rule_id": "compat-php84-stream-context-set-option-two-args"
+  },
+  {
+   "id": "php84-resource-to-object",
+   "language": "php", "introduced_in": "8.4", "type": "behavior_change",
+   "title_zh": "DBA / ODBC 資源改為物件，is_resource() 檢查失效",
+   "description_zh": "多個 resource 已改為物件：DBA 函式改用 Dba\\Connection，ODBC 函式改用 Odbc\\Result 與 Odbc\\Connection。用 is_resource() 檢查回傳值的程式應改為檢查是否為 false。",
+   "official_url": "https://www.php.net/manual/en/migration84.incompatible.php",
+   "detectable": true, "rule_id": "compat-php84-resource-to-object"
+  },
+  {
+   "id": "php84-exit-type-coercion",
+   "language": "php", "introduced_in": "8.4", "type": "behavior_change",
+   "title_zh": "exit() / die() 行為更像函式，傳入無效型別會拋 TypeError",
+   "description_zh": "exit() 與 die() 現在行為更像函式：可作為 callable 傳遞、受 strict_types 影響、進行一般的型別轉換（不再把非整數值轉成字串），傳入無效型別一律拋出 TypeError。是否受影響取決於傳入值的執行期型別。",
+   "official_url": "https://www.php.net/manual/en/migration84.incompatible.php",
+   "detectable": false, "rule_id": null
+  },
+  {
+   "id": "php84-pow-zero-negative",
+   "language": "php", "introduced_in": "8.4", "type": "deprecated",
+   "title_zh": "0 的負數次方已棄用",
+   "description_zh": "0 的負數次方等同除以 0，此行為已棄用，影響 ** 運算子與 pow()。需要 IEEE 754 語意時改用新的 fpow()。是否受影響取決於執行期的值。",
+   "official_url": "https://www.php.net/manual/en/migration84.deprecated.php",
+   "detectable": false, "rule_id": null
+  },
+ {
+  "id": "php85-backtick-operator",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "反引號（`...`）執行指令已棄用",
+  "description_zh": "反引號運算子（shell_exec() 的別名）已棄用。官方建議改為直接呼叫 shell_exec()。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-backtick-operator"
+ },
+ {
+  "id": "php85-non-canonical-casts",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "非標準的型別轉換名稱已棄用",
+  "description_zh": "(boolean)、(integer)、(double)、(binary) 這四種型別轉換寫法已棄用，請改用 (bool)、(int)、(float)、(string)。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-non-canonical-casts"
+ },
+ {
+  "id": "php85-case-semicolon",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "case 敘述以分號結尾已棄用",
+  "description_zh": "switch 的 case 後面用分號（;）代替冒號（:）已棄用，請改用冒號。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-case-semicolon"
+ },
+ {
+  "id": "php85-resource-free-functions",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "curl_close() / finfo_close() / imagedestroy() / xml_parser_free() 已棄用",
+  "description_zh": "curl_close()、curl_share_close()、finfo_close()、imagedestroy()、xml_parser_free() 已棄用：對應的 CurlHandle、CurlShareHandle、finfo、GdImage、XMLParser 物件會自動釋放，直接移除呼叫即可（如需提早釋放可改用 unset()）。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-resource-free-functions"
+ },
+ {
+  "id": "php85-mysqli-execute",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "mysqli_execute() 別名已棄用",
+  "description_zh": "mysqli_execute() 別名已棄用，請改用 mysqli_stmt_execute()。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-mysqli-execute"
+ },
+ {
+  "id": "php85-socket-set-timeout",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "socket_set_timeout() 別名已棄用",
+  "description_zh": "socket_set_timeout() 別名已棄用，請改用 stream_set_timeout()。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-socket-set-timeout"
+ },
+ {
+  "id": "php85-http-response-header",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "$http_response_header 預定義變數已棄用",
+  "description_zh": "使用 HTTP 包裝器（例如 file_get_contents('https://...')）後自動建立的 $http_response_header 變數已棄用，請改用 http_get_last_response_headers()。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-http-response-header"
+ },
+ {
+  "id": "php85-pdo-driver-constants",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "PDO 類別上的驅動程式專用常數已棄用",
+  "description_zh": "PDO::MYSQL_ATTR_*、PDO::PGSQL_ATTR_DISABLE_PREPARES、PDO::SQLITE_ATTR_*、PDO::SQLITE_OPEN_*、PDO::SQLITE_DETERMINISTIC、PDO::ODBC_ATTR_*、PDO::ODBC_SQL_USE_*、PDO::DBLIB_ATTR_*、PDO::FB_ATTR_* 已棄用，請改用驅動程式子類別上的常數，例如 PDO::MYSQL_ATTR_INIT_COMMAND → Pdo\\Mysql::ATTR_INIT_COMMAND、PDO::SQLITE_OPEN_READONLY → Pdo\\Sqlite::OPEN_READONLY。PDO::PGSQL_TRANSACTION_* 常數也已棄用（沒有替代）。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-pdo-driver-constants"
+ },
+ {
+  "id": "php85-pdo-driver-methods",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "PDO 類別上的驅動程式專用方法已棄用",
+  "description_zh": "PDO::sqliteCreateFunction()、sqliteCreateAggregate()、sqliteCreateCollation()，以及 PDO::pgsqlCopyFromArray() 等 pgsql* 方法已棄用，請改用 Pdo\\Sqlite::createFunction() / createAggregate() / createCollation()、Pdo\\Pgsql::copyFromArray() 等（以 PDO::connect() 或 new Pdo\\Sqlite(...) 取得子類別物件）。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-pdo-driver-methods"
+ },
+ {
+  "id": "php85-reflection-setaccessible",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "Reflection 的 setAccessible() 已棄用",
+  "description_zh": "ReflectionProperty / ReflectionMethod 等的 setAccessible() 已棄用（自 8.1 起已沒有作用），直接移除呼叫即可。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-reflection-setaccessible"
+ },
+ {
+  "id": "php85-date-rfc7231",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "DATE_RFC7231 常數已棄用",
+  "description_zh": "DATE_RFC7231 與 DateTimeInterface::RFC7231 常數已棄用（它會忽略時區、一律輸出 GMT）。輸出 HTTP 日期時請先把時間轉成 UTC，再用格式字串 'D, d M Y H:i:s \\G\\M\\T'。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-date-rfc7231"
+ },
+ {
+  "id": "php85-readdir-no-arg",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "readdir() / closedir() / rewinddir() 省略目錄參數已棄用",
+  "description_zh": "readdir()、rewinddir()、closedir() 不傳參數（或傳 null）代表「最後開啟的目錄」的用法已棄用，請明確傳入 opendir() 回傳的目錄 handle。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php85-readdir-no-arg"
+ },
+ {
+  "id": "php85-null-array-offset",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "以 null 當陣列鍵已棄用",
+  "description_zh": "以 null 當陣列鍵（包括 array_key_exists(null, ...)）已棄用，官方建議改用空字串。是否受影響取決於執行期的值。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-string-increment",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "對非數字字串使用 ++ 已棄用",
+  "description_zh": "對非數字字串遞增（例如 $s = 'a'; $s++;）已棄用，請改用 str_increment()。是否受影響取決於執行期的值。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-sleep-wakeup",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "__sleep() / __wakeup() 軟性棄用",
+  "description_zh": "__sleep() 與 __wakeup() 魔術方法被軟性棄用（目前不會產生警告），建議改用 __serialize() / __unserialize()。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-debuginfo-null",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "__debugInfo() 回傳 null 已棄用",
+  "description_zh": "__debugInfo() 回傳 null 已棄用，請改回傳空陣列。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-register-argc-argv",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "deprecated",
+  "title_zh": "非 CLI 環境由查詢字串產生 $_SERVER['argc'] / ['argv'] 已棄用",
+  "description_zh": "register_argc_argv 在非 CLI 環境從查詢字串產生 $_SERVER['argc'] 與 $_SERVER['argv'] 的行為已棄用。官方建議設定 register_argc_argv=0，並改用 $_GET 或 $_SERVER['QUERY_STRING']。",
+  "official_url": "https://www.php.net/manual/en/migration85.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-disable-classes-removed",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "behavior_change",
+  "title_zh": "disable_classes INI 設定已移除",
+  "description_zh": "disable_classes INI 設定已移除；依賴它停用類別的主機設定需改用其他方式。",
+  "official_url": "https://www.php.net/manual/en/migration85.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-float-to-int-warning",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "behavior_change",
+  "title_zh": "無法表示為整數的浮點數轉 int 會產生警告",
+  "description_zh": "將無法表示為 int 的浮點數（或類浮點數字串）轉成 int 時，不論明確或隱含轉換都會產生警告；把 NAN 轉成其他型別也會產生警告。是否受影響取決於執行期的值。",
+  "official_url": "https://www.php.net/manual/en/migration85.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php85-destructuring-non-array",
+  "language": "php",
+  "introduced_in": "8.5",
+  "type": "behavior_change",
+  "title_zh": "對非陣列值使用 [] / list() 解構會產生警告",
+  "description_zh": "以 [] 或 list() 解構非陣列值（null 除外）現在會產生警告。是否受影響取決於執行期的值。",
+  "official_url": "https://www.php.net/manual/en/migration85.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php86-return-in-finally",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "在 finally 區塊中 return 已棄用",
+  "description_zh": "在 finally 區塊中使用 return 已棄用（會產生編譯期通知），因為它會吞掉 try / catch 拋出的例外。請把 return 移到 finally 之外。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-return-in-finally"
+ },
+ {
+  "id": "php86-is-alias-functions",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "is_double() / is_long() / is_integer() / doubleval() 已棄用",
+  "description_zh": "is_double()、is_long()、is_integer()、doubleval() 別名已棄用，請分別改用 is_float()、is_int()、is_int()、floatval()。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-is-alias-functions"
+ },
+ {
+  "id": "php86-strcoll-sort-locale-string",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "strcoll() 與 SORT_LOCALE_STRING 已棄用",
+  "description_zh": "strcoll() 已棄用，請改用 intl 擴充的 Collator::compare()；SORT_LOCALE_STRING 排序旗標已棄用，請改用 Collator::sort()、Collator::asort() 或 Collator::sortWithSortKeys()。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-strcoll-sort-locale-string"
+ },
+ {
+  "id": "php86-metaphone",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "metaphone() 已棄用",
+  "description_zh": "metaphone() 已棄用（實作的是 1990 年的演算法），官方建議改用使用者層級的函式庫。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-metaphone"
+ },
+ {
+  "id": "php86-define-case-insensitive",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "define() 的第三個參數已棄用",
+  "description_zh": "傳入 define() 的第三個參數 case_insensitive 已棄用：傳 false 產生棄用通知，傳 true 產生警告並將在 PHP 9.0 成為錯誤。請直接省略這個參數。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-define-case-insensitive"
+ },
+ {
+  "id": "php86-mbregex",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "mb_ereg 系列（mbregex）函式已棄用",
+  "description_zh": "Oniguruma 已停止維護，mb_ereg()、mb_eregi()、mb_ereg_replace()、mb_eregi_replace()、mb_ereg_replace_callback()、mb_ereg_match()、mb_ereg_search*()、mb_split()、mb_regex_encoding()、mb_regex_set_options() 已棄用，將在 PHP 9.0 移除。請改用 PCRE 函式（preg_*）並加上 u 修飾字。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-mbregex"
+ },
+ {
+  "id": "php86-mysqli-stmt-init-get-charset",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "mysqli_stmt_init() / mysqli_get_charset() 已棄用",
+  "description_zh": "mysqli_stmt_init() / mysqli::stmt_init() 已棄用，請改用 mysqli_prepare() / mysqli::prepare()；mysqli_get_charset() / mysqli::get_charset() 已棄用且沒有替代，取得目前字元集名稱請用 mysqli_character_set_name()。不帶 query 參數呼叫 new mysqli_stmt() 也已棄用。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-mysqli-stmt-init-get-charset"
+ },
+ {
+  "id": "php86-spl-object-hash",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "spl_object_hash() / spl_classes() 已棄用",
+  "description_zh": "spl_object_hash() 已棄用，請改用 spl_object_id()；spl_classes() 已棄用，請改用 ReflectionExtension::getClassNames()。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-spl-object-hash"
+ },
+ {
+  "id": "php86-splfileobject-csv",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "SplFileObject 的 CSV 方法已棄用",
+  "description_zh": "SplFileObject::fgetcsv()、fputcsv()、setCsvControl()、getCsvControl() 已棄用，請改對串流使用 fgetcsv() / fputcsv() 函式。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-splfileobject-csv"
+ },
+ {
+  "id": "php86-construct-return-value",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "__construct() / __destruct() 回傳值已棄用",
+  "description_zh": "在 __construct() 或 __destruct() 中回傳值會產生編譯期通知（不帶值的 return; 仍可使用），用 yield 把它們變成產生器也已棄用。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-construct-return-value"
+ },
+ {
+  "id": "php86-session-handler-strict-mode",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "behavior_change",
+  "title_zh": "session.use_strict_mode 預設改為 1，自訂 session handler 需實作 validateId() / create_sid()",
+  "description_zh": "session.use_strict_mode 預設值改為 1（原本 0），自訂 session handler 必須實作 validateId() 與 create_sid()，否則要把它設回 0；傳給 session_set_save_handler() 的物件沒有實作 SessionIdInterface::create_sid() 與 SessionUpdateTimestampHandlerInterface::validateId() 也已棄用。",
+  "official_url": "https://www.php.net/manual/en/migration86.incompatible.php",
+  "detectable": true,
+  "rule_id": "compat-php86-session-handler-strict-mode"
+ },
+ {
+  "id": "php86-debuginfo-nullable",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "__debugInfo() 宣告 ?array 回傳型別已棄用",
+  "description_zh": "__debugInfo() 宣告可為 null 的回傳型別 ?array 已棄用（8.5 起回傳 null 已棄用），請改宣告為 array。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": true,
+  "rule_id": "compat-php86-debuginfo-nullable"
+ },
+ {
+  "id": "php86-session-cookie-defaults",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "behavior_change",
+  "title_zh": "session cookie 預設改為 HttpOnly、SameSite=Lax",
+  "description_zh": "session.cookie_httponly 預設改為 1（JavaScript 讀不到 session cookie）、session.cookie_samesite 預設改為 \"Lax\"。需要跨站 POST（例如金流回呼帶回 session）的網站，要設定 session.cookie_samesite=\"None\" 並同時設定 session.cookie_secure=1。",
+  "official_url": "https://www.php.net/manual/en/migration86.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php86-trim-form-feed",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "behavior_change",
+  "title_zh": "trim() 預設也會去除換頁字元 \\f",
+  "description_zh": "trim()、rtrim()、ltrim() 的預設去除字元加入換頁字元 \\f。是否受影響取決於執行期的資料。",
+  "official_url": "https://www.php.net/manual/en/migration86.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php86-coalesce-magic-isset",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "behavior_change",
+  "title_zh": "?? 與 empty() 遇到魔術屬性時不再呼叫 __get()",
+  "description_zh": "當 __isset() 已把屬性寫進屬性表時，?? 與 empty() 不再呼叫 __get()，而是直接回傳寫入的值；直接呼叫 isset() 不受影響。",
+  "official_url": "https://www.php.net/manual/en/migration86.incompatible.php",
+  "detectable": false,
+  "rule_id": null
+ },
+ {
+  "id": "php86-reserved-identifiers",
+  "language": "php",
+  "introduced_in": "8.6",
+  "type": "deprecated",
+  "title_zh": "let / is / readonly / namespace 等保留名稱作為識別名稱已棄用",
+  "description_zh": "把 let 或 is 用作類別、介面、trait、enum、函式或常數名稱，把函式命名為 readonly，或把類別常數命名為 namespace，均已棄用；請改名。",
+  "official_url": "https://www.php.net/manual/en/migration86.deprecated.php",
+  "detectable": false,
+  "rule_id": null
+ }
+]
+}

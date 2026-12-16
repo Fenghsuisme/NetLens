@@ -1,0 +1,34 @@
+rules:
+- id: compat-node24-url-parse
+  languages: [javascript]
+  severity: WARNING
+  message: "url.$FN() 已棄用（DEP0169）"
+  metadata:
+    category: compat
+    change_id: node24-url-parse
+    introduced_in: "24"
+  pattern-either:
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $MV = require("$MOD");
+                ...
+            - pattern-inside: |
+                import $MV from "$MOD";
+                ...
+            - pattern-inside: |
+                import * as $MV from "$MOD";
+                ...
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?url$
+        - pattern-either:
+            - pattern: '$MV.parse(...)'
+            - pattern: '$MV.resolve(...)'
+    - patterns:
+        - pattern-either:
+            - pattern: 'require("$MOD").parse(...)'
+            - pattern: 'require("$MOD").resolve(...)'
+        - metavariable-regex:
+            metavariable: $MOD
+            regex: ^(node:)?url$

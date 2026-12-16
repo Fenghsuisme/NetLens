@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-importlib-load-module
+  languages: [python]
+  severity: WARNING
+  message: "Loader.load_module() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-importlib-load-module
+    introduced_in: "3.15"
+  pattern: $L.load_module(...)

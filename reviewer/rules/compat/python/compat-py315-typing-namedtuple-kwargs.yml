@@ -1,0 +1,11 @@
+rules:
+- id: compat-py315-typing-namedtuple-kwargs
+  languages: [python]
+  severity: WARNING
+  message: "typing.NamedTuple 以關鍵字參數定義欄位的寫法已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-typing-namedtuple-kwargs
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: typing.NamedTuple($N, $K=$V, ...)

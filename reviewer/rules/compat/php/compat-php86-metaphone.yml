@@ -1,0 +1,10 @@
+rules:
+- id: compat-php86-metaphone
+  languages: [php]
+  severity: WARNING
+  message: "metaphone() 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-metaphone
+    introduced_in: "8.6"
+  pattern: metaphone(...)

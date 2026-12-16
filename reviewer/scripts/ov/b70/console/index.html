@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetLens Reviewer Console</title>
+<link rel="stylesheet" href="/console/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◎</span> NetLens <span class="sub">Reviewer Console</span></div>
+  <nav>
+    <button class="tab active" data-view="scan">Scan</button>
+    <button class="tab" data-view="ops">Operations</button>
+  </nav>
+  <div class="status">
+    <span id="hw" class="chip muted"></span>
+    <span id="mode" class="chip"></span>
+    <span id="conn" class="dot" title="service"></span>
+  </div>
+</header>
+
+<main>
+<!-- ───────────── Scan ───────────── -->
+<section id="view-scan" class="view">
+  <aside class="side">
+    <div class="card">
+      <h3>New scan</h3>
+      <label class="drop" id="drop">
+        <input type="file" id="pick" webkitdirectory multiple hidden>
+        <div class="drop-icon">⇪</div>
+        <div><b>Choose a project folder</b></div>
+        <div class="hint">Source code and manifests only · .git and node_modules are skipped</div>
+      </label>
+      <div id="packinfo" class="packinfo hidden"></div>
+      <div class="row">
+        <label for="fixn">AI repairs per project</label>
+        <select id="fixn"></select>
+      </div>
+      <button id="run" class="primary" disabled>Run NetLens</button>
+      <p class="fine">Code is processed in memory and deleted after the scan.</p>
+    </div>
+    <div class="card">
+      <h3>Recent scans</h3>
+      <ul id="recent" class="recent"><li class="empty">No scans yet</li></ul>
+    </div>
+  </aside>
+
+  <div class="mainpane">
+    <div id="placeholder" class="placeholder">
+      <h1>One project in. Three checks. Fixes out.</h1>
+      <p>Environment, code and supply-chain checks run in parallel. Confirmed code findings go to the local repair model.</p>
+    </div>
+
+    <div id="job" class="hidden">
+      <div class="jobhead">
+        <div>
+          <div class="eyebrow">PROJECT</div>
+          <h2 id="jname"></h2>
+        </div>
+        <div class="jobmeta">
+          <div><span class="k">Status</span><span id="jstatus" class="v"></span></div>
+          <div><span class="k">Queue wait</span><span id="jwait" class="v">–</span></div>
+          <div><span class="k">Total</span><span id="jtotal" class="v">–</span></div>
+        </div>
+      </div>
+
+      <div class="lanes">
+        <div class="lane" id="lane-env"><div class="ln">①</div><div class="lt">Environment</div><div class="ld">Runtime versions · CVE · KEV · EOL</div><div class="ldev" data-dev="cpu"></div><div class="lstate"></div><div class="lres"></div></div>
+        <div class="lane" id="lane-code"><div class="ln">②</div><div class="lt">Code</div><div class="ld">Semgrep → CodeBERT INT8</div><div class="ldev" data-dev="codebert"></div><div class="lstate"></div><div class="lres"></div></div>
+        <div class="lane" id="lane-supply"><div class="ln">③</div><div class="lt">Supply chain</div><div class="ld">Malicious · typosquat · vulnerable packages</div><div class="ldev" data-dev="cpu"></div><div class="lstate"></div><div class="lres"></div></div>
+        <div class="arrow">→</div>
+        <div class="lane fix" id="lane-fix"><div class="ln">✦</div><div class="lt">AI repair</div><div class="ld">Confirmed findings only</div><div class="ldev" data-dev="llm"></div><div class="lstate"></div><div class="lres"></div></div>
+      </div>
+
+      <div class="rtabs">
+        <button class="rtab active" data-r="code">Code findings <span id="c-code" class="cnt"></span></button>
+        <button class="rtab" data-r="fix">AI fixes <span id="c-fix" class="cnt"></span></button>
+        <button class="rtab" data-r="supply">Supply chain <span id="c-supply" class="cnt"></span></button>
+        <button class="rtab" data-r="env">Environment <span id="c-env" class="cnt"></span></button>
+      </div>
+      <div id="r-code" class="rpanel"></div>
+      <div id="r-fix" class="rpanel hidden"></div>
+      <div id="r-supply" class="rpanel hidden"></div>
+      <div id="r-env" class="rpanel hidden"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Operations ───────────── -->
+<section id="view-ops" class="view hidden">
+  <div class="opsgrid">
+    <div class="kpi"><div class="k">Projects running</div><div class="v" id="o-active">–</div><div class="s" id="o-active-s"></div></div>
+    <div class="kpi"><div class="k">Projects queued</div><div class="v" id="o-queued">–</div><div class="s">waiting for a slot</div></div>
+    <div class="kpi"><div class="k">Projects done</div><div class="v" id="o-done">–</div><div class="s" id="o-uptime"></div></div>
+    <div class="kpi"><div class="k">CPU</div><div class="v" id="o-cpu">–</div><div class="s" id="o-cpu-s"></div></div>
+  </div>
+
+  <div class="opsrow">
+    <div class="card grow">
+      <h3>Live load <span class="fine">last 3 minutes</span></h3>
+      <canvas id="chart" height="220"></canvas>
+      <div class="legend"><span class="l1">projects running</span><span class="l2">projects queued</span><span class="l3">repairs generating</span></div>
+    </div>
+    <div class="card w380">
+      <h3>Resource allocation</h3>
+      <table class="kv" id="o-alloc"></table>
+    </div>
+  </div>
+
+  <div class="opsrow">
+    <div class="card grow">
+      <h3>Repair model, per device</h3>
+      <div id="o-dev" class="devs"></div>
+    </div>
+    <div class="card w380">
+      <h3>Simulate a team</h3>
+      <p class="fine">Submits the last packed project as several developers at once. Every request runs the full pipeline.</p>
+      <div class="row"><label for="simn">Developers</label><select id="simn"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></div>
+      <div class="row"><label for="simf">Repairs each</label><select id="simf"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></div>
+      <button id="sim" class="primary" disabled>Submit together</button>
+      <div id="simres" class="fine"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>All scans on this server</h3>
+    <table class="grid" id="o-jobs"></table>
+  </div>
+</section>
+</main>
+
+<div id="tokenbox" class="modal hidden">
+  <div class="mcard">
+    <h3>Cloud mode: access token required</h3>
+    <p class="fine">This server is shared. Requests without a token are rejected (HTTP 401).</p>
+    <input id="tokenin" type="password" placeholder="Bearer token">
+    <button id="tokengo" class="primary">Connect</button>
+  </div>
+</div>
+
+<script src="/console/app.js"></script>
+</body>
+</html>

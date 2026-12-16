@@ -1,0 +1,12 @@
+rules:
+- id: compat-py315-glob0-glob1
+  languages: [python]
+  severity: WARNING
+  message: "glob.glob0() / glob.glob1() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-glob0-glob1
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: glob.glob0(...)
+    - pattern: glob.glob1(...)

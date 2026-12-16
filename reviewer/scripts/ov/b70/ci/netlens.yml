@@ -1,0 +1,24 @@
+# 範例：放到要審查的 repo 的 .github/workflows/netlens.yml；B70 主機註冊為 self-hosted runner（label b70）。
+# 路徑請改成主機上 NetLens 與 Python 環境的實際位置。
+name: NetLens security review (on-prem, Intel Arc Pro B70)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  netlens:
+    runs-on: [self-hosted, linux, b70]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: NetLens review of the PR diff (Semgrep -> CodeBERT INT8 on GPU.0 -> LLM fix on GPU.1)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash ~/NetLens/reviewer/scripts/ov/b70/retry.sh 3 \
+            ~/NetLens/.venv/bin/python ~/NetLens/reviewer/scripts/ov/b70/pr_review.py \
+              --repo "$GITHUB_WORKSPACE" --base "origin/${{ github.base_ref }}" --head HEAD \
+              --pr ${{ github.event.pull_request.number }} --post

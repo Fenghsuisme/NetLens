@@ -1,0 +1,10 @@
+rules:
+- id: compat-php85-date-rfc7231
+  languages: [php]
+  severity: WARNING
+  message: "DATE_RFC7231 常數已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-date-rfc7231
+    introduced_in: "8.5"
+  pattern-regex: '\b(?:DATE_RFC7231|DateTimeInterface::RFC7231|DateTime::RFC7231|DateTimeImmutable::RFC7231)\b'

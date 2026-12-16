@@ -1,0 +1,12 @@
+rules:
+- id: compat-py312-datetime-utcnow
+  languages: [python]
+  severity: WARNING
+  message: "datetime.$F() 已於 3.12 棄用"
+  metadata:
+    category: compat
+    change_id: py312-datetime-utcnow
+    introduced_in: "3.12"
+  pattern-either:
+    - pattern: datetime.datetime.utcnow()
+    - pattern: datetime.datetime.utcfromtimestamp(...)

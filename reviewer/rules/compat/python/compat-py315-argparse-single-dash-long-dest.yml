@@ -1,0 +1,18 @@
+rules:
+- id: compat-py315-argparse-single-dash-long-dest
+  languages: [python]
+  severity: WARNING
+  message: "argparse 同時有短選項與單破折號長選項時，dest 改由長選項推導（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-argparse-single-dash-long-dest
+    introduced_in: "3.15"
+  patterns:
+    - pattern: $P.add_argument("$A", "$B", ...)
+    - pattern-not: $P.add_argument("$A", "$B", ..., dest=$D, ...)
+    - metavariable-regex:
+        metavariable: $A
+        regex: '^-[A-Za-z0-9]$'
+    - metavariable-regex:
+        metavariable: $B
+        regex: '^-[A-Za-z0-9][\w-]+$'

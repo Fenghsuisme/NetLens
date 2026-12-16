@@ -393,7 +393,61 @@ def print_report(results, show_snippet=False):
     print("=" * 76)
 
 
+def _run_version_check(args):
+    """
+    --version-check：先跑版本檢查並印出報告（--json 時不印），回傳結果 dict；失敗回傳 None。
+    專案路徑為檔案時，以其所在目錄為專案根目錄。
+    """
+    from version_check.cli import run as vc_run
+    from version_check.report import render as vc_render
+    from version_check.db import SnapshotNotFound
+    from version_check.llm_backends import LLMError
+    from version_check.assess import TargetError
+
+    root = args.path if os.path.isdir(args.path) else os.path.dirname(os.path.abspath(args.path))
+
+    def progress(i, n, h):
+        if not args.json:
+            print(f"  LLM 判斷 {i}/{n}：{h['file']}:{h['line']}", file=sys.stderr)
+
+    try:
+        res = vc_run(root, args.vc_mode, args.vc_llm, use_runtime=not args.vc_no_runtime,
+                     target=args.vc_target, llm_base_url=args.vc_llm_base_url,
+                     llm_model=args.vc_llm_model, progress=progress)
+        if args.vc_mode == "agent":
+            from version_check.agent import build_payload
+            res["agent"] = build_payload(res, 1, 10 ** 6)
+    except (SnapshotNotFound, LLMError, TargetError) as e:
+        print(f"❌ 版本檢查失敗：{e}")
+        return None
+    if not args.json:
+        print(vc_render(res))
+        print()
+    return res
+
+
+def _run_supply_chain(args):
+    """--supply-chain：讀相依清單 / lock 檔，比對離線惡意套件快照與仿冒規則；回傳結果 dict，失敗回傳 None。"""
+    from supply_chain.cli import scan as sc_scan, report as sc_report
+    root = args.path if os.path.isdir(args.path) else os.path.dirname(os.path.abspath(args.path))
+    try:
+        res = sc_scan(root, args.sc_db)
+    except FileNotFoundError as e:
+        print(f"❌ 套件檢查失敗：{e}")
+        return None
+    if not args.json:
+        print(sc_report(res))
+        print()
+    return res
+
+
 def main():
+    # Windows 主控台或輸出被導向時預設為 cp950，遇到 🔴 等符號會丟例外；改為以 ? 代替而不中斷
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="NetLens Reviewer 掃描")
     ap.add_argument("path", help="檔案或目錄")
     ap.add_argument("--json", action="store_true", help="輸出 JSON")
@@ -407,16 +461,64 @@ def main():
                     help="CodeBERT 推論後端（openvino＝Intel CPU/GPU 上的 INT8 IR）")
     ap.add_argument("--ov-device", default="CPU",
                     help="OpenVINO 裝置：CPU / GPU / GPU.0 / AUTO（搭配 --backend openvino）")
+    # ── 版本檢查（選用；不加 --version-check 時行為完全不變）──
+    ap.add_argument("--version-check", action="store_true",
+                    help="程式碼審查前先檢查 PHP / Node.js / Python 執行環境版本（CVE、EOL、相容性）")
+    ap.add_argument("--vc-mode", choices=["manual", "ai", "agent"], default="manual",
+                    help="版本檢查模式：manual＝列出位置與官方連結（預設）；ai＝LLM 判斷影響；"
+                         "agent＝不呼叫 LLM，JSON 附上給使用者 AI 助理判斷用的資料")
+    ap.add_argument("--vc-target",
+                    help="版本檢查的升級目標：minimal / steady / latest 或版本（例如 8.3）；不指定時用預設建議")
+    ap.add_argument("--vc-llm", choices=["local_vllm", "local_openvino", "cloud"], default="local_vllm",
+                    help="版本檢查 AI 模式的 LLM 後端（雲端必須明確指定 cloud）")
+    ap.add_argument("--vc-llm-base-url", help="版本檢查：覆寫 OpenAI 相容 API 位址")
+    ap.add_argument("--vc-llm-model", help="版本檢查：覆寫模型名稱")
+    ap.add_argument("--vc-no-runtime", action="store_true",
+                    help="版本檢查：不執行 php -v / node -v / python --version，只看設定檔")
+    # ── 套件 / 供應鏈檢查（選用；不加 --supply-chain 時行為完全不變）──
+    ap.add_argument("--supply-chain", action="store_true",
+                    help="讀相依清單與 lock 檔（含間接相依），比對離線惡意套件快照（OSV / OpenSSF）與仿冒規則")
+    ap.add_argument("--sc-db", help="套件檢查：指定惡意套件快照（預設 data/malicious_db/ 最新的）")
     args = ap.parse_args()
 
     if not os.path.exists(args.path):
         print(f"❌ 找不到 {args.path}")
         return 1
 
+    vc_result = None
+    if args.version_check:
+        vc_result = _run_version_check(args)
+        if vc_result is None:
+            return 1
+
+    sc_result = None
+    if args.supply_chain:
+        sc_result = _run_supply_chain(args)
+        if sc_result is None:
+            return 1
+
     files = collect_files(args.path)
     if not files:
-        print(f"❌ 沒有可掃描的檔案（支援：{', '.join(LANG_EXT.values())}）")
-        return 1
+        if vc_result is None and sc_result is None:
+            print(f"❌ 沒有可掃描的檔案（支援：{', '.join(LANG_EXT.values())}）")
+            return 1
+        # 只有相依清單 / 設定、沒有原始碼（例：只放 requirements.txt + lock 檔）→ 套件 / 版本檢查結果照常輸出
+        if args.json or args.out:
+            payload = {"model": None, "files_scanned": 0, "elapsed_sec": 0, "results": []}
+            if vc_result is not None:
+                payload["version_check"] = vc_result
+            if sc_result is not None:
+                payload["supply_chain"] = sc_result
+            text = json.dumps(payload, ensure_ascii=False, indent=2)
+            if args.out:
+                with open(args.out, "w", encoding="utf-8") as f:
+                    f.write(text)
+                print(f"✅ 已輸出：{args.out}")
+            if args.json:
+                print(text)
+        else:
+            print(f"（沒有原始碼檔案（{', '.join(LANG_EXT.values())}），只做了套件 / 版本檢查）")
+        return 0
 
     if not args.json:
         print(f"掃描 {len(files)} 個檔案...")
@@ -459,6 +561,10 @@ def main():
             "elapsed_sec": round(scan_time, 2),
             "results": results,
         }
+        if vc_result is not None:
+            payload["version_check"] = vc_result
+        if sc_result is not None:
+            payload["supply_chain"] = sc_result
         text = json.dumps(payload, ensure_ascii=False, indent=2)
         if args.out:
             with open(args.out, "w", encoding="utf-8") as f:

@@ -1,0 +1,12 @@
+rules:
+- id: compat-py315-typeddict-no-fields
+  languages: [python]
+  severity: WARNING
+  message: "TypedDict(\"TD\") 與 TypedDict(\"TD\", None) 寫法已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-typeddict-no-fields
+    introduced_in: "3.15"
+  pattern-either:
+    - pattern: typing.TypedDict($N)
+    - pattern: typing.TypedDict($N, None)

@@ -1,0 +1,12 @@
+rules:
+- id: compat-node24-outgoingmessage-headers
+  languages: [javascript]
+  severity: WARNING
+  message: "OutgoingMessage 私有屬性已於 v24 移除（DEP0066）"
+  metadata:
+    category: compat
+    change_id: node24-outgoingmessage-headers
+    introduced_in: "24"
+  pattern-either:
+    - pattern: $RES._headers
+    - pattern: $RES._headerNames

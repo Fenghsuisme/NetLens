@@ -1,0 +1,22 @@
+rules:
+- id: compat-php85-pdo-driver-methods
+  languages: [php]
+  severity: WARNING
+  message: "PDO 類別上的驅動程式專用方法已棄用（8.5）"
+  metadata:
+    category: compat
+    change_id: php85-pdo-driver-methods
+    introduced_in: "8.5"
+  pattern-either:
+    - pattern: $DB->sqliteCreateFunction(...)
+    - pattern: $DB->sqliteCreateAggregate(...)
+    - pattern: $DB->sqliteCreateCollation(...)
+    - pattern: $DB->pgsqlCopyFromArray(...)
+    - pattern: $DB->pgsqlCopyFromFile(...)
+    - pattern: $DB->pgsqlCopyToArray(...)
+    - pattern: $DB->pgsqlCopyToFile(...)
+    - pattern: $DB->pgsqlGetNotify(...)
+    - pattern: $DB->pgsqlGetPid(...)
+    - pattern: $DB->pgsqlLOBCreate(...)
+    - pattern: $DB->pgsqlLOBOpen(...)
+    - pattern: $DB->pgsqlLOBUnlink(...)

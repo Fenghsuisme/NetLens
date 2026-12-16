@@ -1,0 +1,12 @@
+rules:
+- id: compat-php86-strcoll-sort-locale-string
+  languages: [php]
+  severity: WARNING
+  message: "strcoll() 與 SORT_LOCALE_STRING 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-strcoll-sort-locale-string
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: strcoll(...)
+    - pattern-regex: '\bSORT_LOCALE_STRING\b'

@@ -1,0 +1,12 @@
+rules:
+- id: compat-py311-inspect-getargspec
+  languages: [python]
+  severity: WARNING
+  message: "inspect.getargspec()/formatargspec() 已於 3.11 移除"
+  metadata:
+    category: compat
+    change_id: py311-inspect-getargspec
+    introduced_in: "3.11"
+  pattern-either:
+    - pattern: inspect.getargspec(...)
+    - pattern: inspect.formatargspec(...)

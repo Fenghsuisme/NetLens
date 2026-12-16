@@ -1,0 +1,18 @@
+rules:
+- id: compat-py313-lib2to3
+  languages: [python]
+  severity: WARNING
+  message: "lib2to3 已於 3.13 移除"
+  metadata:
+    category: compat
+    change_id: py313-lib2to3
+    introduced_in: "3.13"
+  patterns:
+    - pattern-either:
+        - pattern: import $M
+        - pattern: import $M as $A
+        - pattern: from $M import $X
+        - pattern: from $M import $X as $A
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^lib2to3(\..+)?$

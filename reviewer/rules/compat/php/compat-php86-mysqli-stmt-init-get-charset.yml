@@ -1,0 +1,15 @@
+rules:
+- id: compat-php86-mysqli-stmt-init-get-charset
+  languages: [php]
+  severity: WARNING
+  message: "mysqli_stmt_init() / mysqli_get_charset() 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-mysqli-stmt-init-get-charset
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: mysqli_stmt_init(...)
+    - pattern: mysqli_get_charset(...)
+    - pattern: $DB->stmt_init()
+    - pattern: $DB->get_charset()
+    - pattern: new mysqli_stmt($DB)

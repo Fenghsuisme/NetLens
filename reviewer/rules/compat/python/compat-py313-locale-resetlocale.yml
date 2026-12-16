@@ -1,0 +1,10 @@
+rules:
+- id: compat-py313-locale-resetlocale
+  languages: [python]
+  severity: WARNING
+  message: "locale.resetlocale() 已於 3.13 移除"
+  metadata:
+    category: compat
+    change_id: py313-locale-resetlocale
+    introduced_in: "3.13"
+  pattern: locale.resetlocale(...)

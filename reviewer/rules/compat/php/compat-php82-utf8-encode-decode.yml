@@ -1,0 +1,12 @@
+rules:
+- id: compat-php82-utf8-encode-decode
+  languages: [php]
+  severity: WARNING
+  message: "PHP 8.2 起 utf8_encode()/utf8_decode() 已棄用"
+  metadata:
+    category: compat
+    change_id: php82-utf8-encode-decode
+    introduced_in: "8.2"
+  pattern-either:
+    - pattern: utf8_encode(...)
+    - pattern: utf8_decode(...)

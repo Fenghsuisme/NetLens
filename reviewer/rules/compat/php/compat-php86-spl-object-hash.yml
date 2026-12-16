@@ -1,0 +1,12 @@
+rules:
+- id: compat-php86-spl-object-hash
+  languages: [php]
+  severity: WARNING
+  message: "spl_object_hash() / spl_classes() 已棄用（8.6）"
+  metadata:
+    category: compat
+    change_id: php86-spl-object-hash
+    introduced_in: "8.6"
+  pattern-either:
+    - pattern: spl_object_hash(...)
+    - pattern: spl_classes(...)

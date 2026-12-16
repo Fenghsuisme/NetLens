@@ -1,0 +1,10 @@
+rules:
+- id: compat-py315-pathlib-is-reserved
+  languages: [python]
+  severity: WARNING
+  message: "PurePath.is_reserved() 已移除（3.15）"
+  metadata:
+    category: compat
+    change_id: py315-pathlib-is-reserved
+    introduced_in: "3.15"
+  pattern: $P.is_reserved()

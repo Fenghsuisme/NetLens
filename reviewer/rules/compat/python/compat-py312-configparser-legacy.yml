@@ -1,0 +1,23 @@
+rules:
+- id: compat-py312-configparser-legacy
+  languages: [python]
+  severity: WARNING
+  message: "configparser 舊 API 已於 3.12 移除"
+  metadata:
+    category: compat
+    change_id: py312-configparser-legacy
+    introduced_in: "3.12"
+  pattern-either:
+    - pattern: configparser.SafeConfigParser(...)
+    - patterns:
+        - pattern-either:
+            - pattern-inside: |
+                $P = configparser.ConfigParser(...)
+                ...
+            - pattern-inside: |
+                $P = configparser.RawConfigParser(...)
+                ...
+            - pattern-inside: |
+                $P = configparser.SafeConfigParser(...)
+                ...
+        - pattern: $P.readfp(...)

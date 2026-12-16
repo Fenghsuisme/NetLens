@@ -1,0 +1,12 @@
+rules:
+- id: compat-py314-sqlite3-version
+  languages: [python]
+  severity: WARNING
+  message: "sqlite3.version 已於 3.14 移除"
+  metadata:
+    category: compat
+    change_id: py314-sqlite3-version
+    introduced_in: "3.14"
+  pattern-either:
+    - pattern: sqlite3.version
+    - pattern: sqlite3.version_info

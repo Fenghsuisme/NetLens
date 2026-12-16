@@ -1,0 +1,14 @@
+rules:
+- id: compat-py313-typing-io-re
+  languages: [python]
+  severity: WARNING
+  message: "typing.io/typing.re 已於 3.13 移除"
+  metadata:
+    category: compat
+    change_id: py313-typing-io-re
+    introduced_in: "3.13"
+  pattern-either:
+    - pattern: from typing.io import $X
+    - pattern: from typing.re import $X
+    - pattern: import typing.io
+    - pattern: import typing.re
